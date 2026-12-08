@@ -15,9 +15,11 @@ import json
 import os
 import re
 import shutil
+import struct
 import sys
 import threading
 import time
+import zlib
 from pathlib import Path
 
 try:
@@ -156,6 +158,64 @@ def load_config(path):
     return page, data, warnings
 
 
+# ---------- favicon: рисуем из пиксельной иконки терминала в src/app.js ----------
+FAVICON_ICON = "terminal"
+TOUCH_BG = (0x14, 0x1C, 0x26)  # фон иконки iOS (цвет рабочего стола тёмной темы): iOS не любит прозрачность
+
+
+def pixel_icon(name):
+    """Палитра и строки иконки из src/app.js → матрица 16×16 цветов (None — прозрачно)."""
+    js = (SRC / "app.js").read_text(encoding="utf-8")
+    pal_src = js[js.index("const PAL = {"):js.index("};", js.index("const PAL = {"))]
+    pal = {(a or b): c for a, b, c in re.findall(r'(?:"(.)"|(\w)):\s*"(#[0-9a-fA-F]{6})"', pal_src)}
+    m = re.search(r"^\s{4}" + re.escape(name) + r": \[(.*?)\],", js, re.M | re.S)
+    if not m:
+        raise ConfigError(f"  ✗ src/app.js: нет иконки {name} для favicon")
+    rows = [r.ljust(16, ".") for r in re.findall(r'"([^"]*)"', m.group(1))]
+    rows += ["." * 16] * (16 - len(rows))
+    return [[pal.get(ch) for ch in row[:16]] for row in rows[:16]]
+
+
+def favicon_svg(grid):
+    rects = "".join(
+        f'<rect x="{x}" y="{y}" width="1" height="1" fill="{c}"/>'
+        for y, row in enumerate(grid) for x, c in enumerate(row) if c
+    )
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">{rects}</svg>\n'
+
+
+def favicon_png(grid, size, bg=None, pad=0):
+    """Минимальный PNG-энкодер (без Pillow): пиксели масштабируются без сглаживания."""
+    inner = size - 2 * pad
+    raw = bytearray()
+    for py in range(size):
+        raw.append(0)  # фильтр строки: none
+        for px in range(size):
+            ix, iy = px - pad, py - pad
+            c = grid[iy * 16 // inner][ix * 16 // inner] if 0 <= ix < inner and 0 <= iy < inner else None
+            if c:
+                raw += bytes((int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16), 255))
+            elif bg:
+                raw += bytes((*bg, 255))
+            else:
+                raw += b"\0\0\0\0"
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+            + chunk(b"IEND", b""))
+
+
+def write_favicons(out):
+    grid = pixel_icon(FAVICON_ICON)
+    (out / "favicon.svg").write_text(favicon_svg(grid), encoding="utf-8")
+    (out / "favicon-32.png").write_bytes(favicon_png(grid, 32))
+    (out / "apple-touch-icon.png").write_bytes(favicon_png(grid, 180, bg=TOUCH_BG, pad=18))
+
+
 def build(out):
     page, data, warnings = load_config(CONFIG)
     for w in warnings:
@@ -182,6 +242,7 @@ def build(out):
     for name in STATIC:
         shutil.copy2(SRC / name, tmp / name)
     (tmp / ".nojekyll").touch()
+    write_favicons(tmp)
     if page["cname"]:
         (tmp / "CNAME").write_text(page["cname"] + "\n", encoding="utf-8")
     shutil.rmtree(out, ignore_errors=True)
