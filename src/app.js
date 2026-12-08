@@ -1,0 +1,773 @@
+(() => {
+  "use strict";
+
+  const D = window.OS_DATA;
+  const OS = D.os;
+  const $ = (s, r = document) => r.querySelector(s);
+  const mqMobile = matchMedia("(max-width: 720px)");
+  const mqCoarse = matchMedia("(pointer: coarse)");
+  const bootedAt = Date.now();
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const short = (url) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+  };
+
+  function h(tag, attrs = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "html") el.innerHTML = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null) el.append(kid);
+    return el;
+  }
+
+  /* ================= pixel icons ================= */
+  const PAL = {
+    "#": "#141414", w: "#ffffff", g: "#c6c3bd", d: "#85827c", k: "#0c140f", G: "#45ff7d",
+    y: "#f7cf3d", Y: "#c99a1e", r: "#e2483d", R: "#9c2a26", l: "#3fa34d", b: "#4d7ee8", B: "#24429c",
+    s: "#d6d0c4", f: "#2e2a27",
+  };
+  const ICONS = {
+    // овца: голова поднята / пасётся (смотрит вправо, влево — зеркалим в CSS)
+    sheep_up: [
+      "................", "................", "................", "....##.##.......",
+      "...#ww#ww#..###.", "..#wwwwwwww#fff#", ".#wwwwwwwww#fwf#", ".#wwwwwwwww#fff#",
+      ".#swwwwwwwww#f#.", ".#sswwwwwwws#...", "..#sssssssss#...", "...#f#....#f#...",
+      "...#f#....#f#...", "...###....###...",
+    ],
+    sheep_graze: [
+      "................", "................", "................", "....##.##.......",
+      "...#ww#ww#......", "..#wwwwwwww#....", ".#wwwwwwwwww#...", ".#wwwwwwwwww###.",
+      ".#swwwwwwwww#ff#", ".#sswwwwwwws#fw#", "..#sssssssss#ff#", "...#f#....#f#f#.",
+      "...#f#....#f#...", "...###....###ll.",
+    ],
+    terminal: [
+      "................", ".##############.", ".#gggggggggggg#.", ".#g##########g#.",
+      ".#g#kkkkkkkk#g#.", ".#g#kGkkkkkk#g#.", ".#g#kkGkkkkk#g#.", ".#g#kGkkGGGk#g#.",
+      ".#g#kkkkkkkk#g#.", ".#g##########g#.", ".#ggggggggggdg#.", ".##############.",
+      ".....#dddd#.....", "...##########...", "...#gggggggg#...", "...##########...",
+    ],
+    apple: [
+      "................", "........##......", ".......#ll#.....", "......#ll#......",
+      "...####.####....", "..#rrrr#rrrr#...", ".#rrwrrrrrrrr#..", ".#rwrrrrrrrrr#..",
+      ".#rrrrrrrrrrr#..", ".#rrrrrrrrrrr#..", ".#rrrrrrrrrrR#..", "..#rrrrrrrrR#...",
+      "..#rrrrrrrRR#...", "...#rrrRRRR#....", "....###.###.....",
+    ],
+    bot: [
+      "................", ".......##.......", "......#yy#......", ".......##.......",
+      "...##########...", "..#bbbbbbbbbb#..", "..#bwwbbbbwwb#..", ".##bwkbbbbwkb##.",
+      ".#b#bbbbbbbb#b#.", ".##bbbbbbbbbb##.", "..#bbkkkkkkbb#..", "..#bbbGGGGbbb#..",
+      "..#BBBBBBBBBB#..", "...##########...", "....#B#..#B#....", "....###..###....",
+    ],
+    server: [
+      "................", "...##########...", "...#gggggggg#...", "...#gGgddddg#...",
+      "...#dddddddd#...", "...##########...", "...#gggggggg#...", "...#gGgddddg#...",
+      "...#dddddddd#...", "...##########...", "...#gggggggg#...", "...#gygddddg#...",
+      "...#dddddddd#...", "...##########...", ".......##.......", ".....######.....",
+    ],
+    folder: [
+      "................", "................", "..#####.........", ".#yyyyy#######..",
+      ".#yyyyyyyyyyyy#.", ".##############.", ".#yyyyyyyyyyyy#.", ".#yyyyyyyyyyyy#.",
+      ".#yyyyyyyyyyyy#.", ".#yyyyyyyyyyyy#.", ".#yyyyyyyyyyyy#.", ".#YYYYYYYYYYYY#.",
+      ".##############.",
+    ],
+    doc: [
+      "................", "..#########.....", "..#wwwwwww##....", "..#wwwwwww#w#...",
+      "..#w####ww####..", "..#wwwwwwwwww#..", "..#w#######ww#..", "..#wwwwwwwwww#..",
+      "..#w######www#..", "..#wwwwwwwwww#..", "..#w########w#..", "..#wwwwwwwwww#..",
+      "..#w#####wwww#..", "..#wwwwwwwwww#..", "..############..",
+    ],
+    link: [
+      "................", ".############...", ".#wwwwwwwwww#...", ".#wbbbbbbbbw#...",
+      ".#wwwwwwwwww#...", ".#wwwww#######..", ".#wwwww#bbbbb#..", ".#wwwww#b###b#..",
+      ".#wwwww#bb#bb#..", ".#wwwww#b#b#b#..", ".#######b###b#..", "......#bbbbbbb#.",
+      "......#########.",
+    ],
+    sun: [
+      ".......YY.......", ".......yy.......", "..Y....yy....Y..", "...y..YYYY..y...",
+      ".....YyyyyY.....", "....YyyyyyyY....", ".yy.YyyyyyyY.yy.", ".yy.YyyyyyyY.yy.",
+      "....YyyyyyyY....", ".....YyyyyY.....", "...y..YYYY..y...", "..Y....yy....Y..",
+      ".......yy.......", ".......YY.......",
+    ],
+    moon: [
+      "................", "......YYYY......", "....YYyyyY......", "...YyyyyY.......",
+      "..YyyyyY........", "..YyyyyY........", ".YyyyyyY........", ".YyyyyyY.....w..",
+      ".YyyyyyyY..w.w..", ".YyyyyyyyYY..w..", "..YyyyyyyyyYYY..", "..YyyyyyyyyyyY..",
+      "...YYyyyyyyYY...", ".....YYYYYY.....",
+    ],
+    shield: [
+      "................", "......####......", "...###bbbb###...", "..#bbbbbbbbbb#..",
+      "..#bbbbbbbbbb#..", "..#bbbbbbbbww#..", "..#bbbbbbbwwb#..", "..#bwbbbbwwbb#..",
+      "..#bwwbbwwbbb#..", "...#bwwwwbbb#...", "...#bbwwbbbb#...", "....#bbbbbb#....",
+      ".....#bbbb#.....", "......####......",
+    ],
+    news: [
+      "................", "..############..", "..#wwwwwwwwww#..", "..#w########w#..",
+      "..#wwwwwwwwww#..", "..#wrrrw####w#..", "..#wrrrwwwwww#..", "..#wrrrw####w#..",
+      "..#wwwwwwwwww#..", "..#w########w#..", "..#wwwwwwwwww#..", "..#w######www#..",
+      "..#wwwwwwwwww#..", "..############..",
+    ],
+    flame: [
+      "......#.........", ".....#r#........", ".....#rr#.......", "....#rrr#..#....",
+      "....#rrrr##r#...", "...#rrrrrrrrr#..", "..#rrryrrrrrr#..", "..#rryyyrrrrr#..",
+      ".#rrryyyyrrrrr#.", ".#rryyyyyyrrrr#.", ".#rryywwyyyrrr#.", ".#rryywwwyyrrr#.",
+      "..#rryyyyyyrr#..", "...##rrrrrr##...", ".....######.....",
+    ],
+    spark: [
+      "................", ".....#..........", "....#y#.........", "....#y#.........",
+      "...#yyy#........", "..#yyyyy#....#..", "##yyyyyyy##.#y#.", "..#yyyyy#....#..",
+      "...#yyy#........", "....#y#....#....", "....#y#...#y#...", ".....#...#yyy#..",
+      "..........#y#...", "...........#....",
+    ],
+    key: [
+      "................", "................", "................", "................",
+      "..####..........", ".#yyyy#.........", "#yy##yy#........", "#y#..#y########.",
+      "#y#..#yyyyyyyyy#", "#yy##yy####y#y#.", ".#yyyy#....#.#..", "..####..........",
+    ],
+    puzzle: [
+      "................", "................", ".....####.......", ".....#ll#.......",
+      "..####ll####....", "..#llllllll#....", "..#llllllll##...", "..#lllllllllll#.",
+      "..#lllllllllll#.", "..#llllllll##...", "..#llllllll#....", "..#llllllll#....",
+      "..##########....",
+    ],
+    stop: [
+      "................", ".....######.....", "....#rrrrrr#....", "...#rrrrrrrr#...",
+      "..#rrrrrrrrrr#..", ".#rrrrrrrrrrrr#.", ".#rrrrrrrrrrrr#.", ".#rwwwwwwwwwwr#.",
+      ".#rwwwwwwwwwwr#.", ".#rrrrrrrrrrrr#.", ".#rrrrrrrrrrrr#.", "..#rrrrrrrrrr#..",
+      "...#rrrrrrrr#...", "....#rrrrrr#....", ".....######.....",
+    ],
+    cloud: [
+      "................", "................", "................", "......####......",
+      ".....#wwww#.....", "..####wwwww###..", ".#wwwwwwwwwwww#.", "#wwwwwwwwwwwwww#",
+      "#wwwwwwwwwwwwww#", "#swwwwwwwwwwwws#", ".#ssssssssssss#.", "..############..",
+    ],
+    power: [
+      "................", "......####......", "....##rrrr##....", "...#rr#..#rr#...",
+      "..#rr#.##.#rr#..", "..#r#..rr..#r#..", ".#rr#..rr..#rr#.", ".#rr...rr...rr#.",
+      ".#rr...rr...rr#.", ".#rr...##...rr#.", "..#rr......rr#..", "..#rrr....rrr#..",
+      "...##rrrrrr##...", ".....######.....",
+    ],
+  };
+  const iconCache = {};
+  function icon(name) {
+    if (iconCache[name]) return iconCache[name];
+    const rows = ICONS[name] || ICONS.doc;
+    let rects = "";
+    rows.forEach((row, y) => {
+      row = row.padEnd(16, ".");
+      for (let x = 0; x < 16; ) {
+        const c = row[x];
+        let n = 1;
+        while (x + n < 16 && row[x + n] === c) n++;
+        if (PAL[c]) rects += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`;
+        x += n;
+      }
+    });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
+    return (iconCache[name] = "data:image/svg+xml," + encodeURIComponent(svg));
+  }
+
+  /* ================= apps ================= */
+  // {var} → значение из конфига; [hi]…[/] → цветной span; голые URL → ссылки
+  const VARS = {
+    user: OS.user, host: OS.host, os: OS.name, version: OS.version, github: D.github,
+    projects: D.projects.length, date: new Date().toLocaleString("ru-RU"),
+  };
+  const fill = (s) => String(s ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in VARS ? VARS[k] : m));
+  const linkify = (html) => html.replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${short(u)}</a>`);
+  const rich = (s) => linkify(esc(fill(s))).replace(/\[(hi|ok|dim|err|dir)\]/g, '<span class="c-$1">').replace(/\[\/\]/g, "</span>");
+  const README = fill(D.readme).replace(/\s+$/, "");
+
+  const APPS = {
+    terminal: { title: `${OS.user}@${OS.host}: ~`, icon: "terminal", w: 660, h: 430, build: buildTerminal },
+    projects: { title: "Проекты", icon: "folder", w: 500, h: 320, build: () => buildExplorer(null), menu: ["Файл", "Правка", "Вид", "Справка"] },
+    readme: { title: "readme.txt — Блокнот", icon: "doc", w: 460, h: 400, build: buildReadme, menu: ["Файл", "Правка", "Поиск", "Справка"] },
+  };
+  for (const p of D.projects) {
+    APPS[p.id] = { title: p.title, icon: p.icon, w: 400, h: 360, build: (win) => buildProject(win, p), project: p };
+  }
+  for (const f of D.folders) {
+    APPS[f.id] = { title: f.title, icon: f.icon, w: 500, h: 320, build: () => buildExplorer(f.id), menu: APPS.projects.menu };
+  }
+  // проекты без folder лежат в корне (~/projects), остальные — в своей папке
+  const inFolder = (fid) => D.projects.filter((p) => (p.folder || null) === fid);
+
+  /* ================= window manager ================= */
+  const winLayer = $("#windows");
+  const tasks = $("#tasks");
+  const open = new Map(); // id -> { el, task }
+  let z = 10;
+  let cascade = 0;
+
+  function openApp(id) {
+    const app = APPS[id];
+    if (!app) return false;
+    const existing = open.get(id);
+    if (existing) {
+      existing.el.classList.remove("is-min");
+      focusWin(id);
+      return true;
+    }
+
+    const closeSvg = '<svg viewBox="0 0 10 10"><path d="M1 1h2v1h1v1h2V2h1V1h2v2H8v1H7v2h1v1h1v2H7V8H6V7H4v1H3v1H1V7h1V6h1V4H2V3H1z"/></svg>';
+    const maxSvg = '<svg viewBox="0 0 10 10"><path d="M0 0h10v10H0zM1 2v7h8V2z"/></svg>';
+    const minSvg = '<svg viewBox="0 0 10 10"><path d="M1 7h6v2H1z"/></svg>';
+
+    const title = h("span", { class: "titlebar__title" }, app.title);
+    const bar = h("header", { class: "titlebar" },
+      h("img", { class: "titlebar__icon", src: icon(app.icon), alt: "" }),
+      title,
+      h("div", { class: "titlebar__btns" },
+        h("button", { class: "btn tbtn", "aria-label": "Свернуть", html: minSvg, onclick: () => minimize(id) }),
+        h("button", { class: "btn tbtn", "aria-label": "Развернуть", html: maxSvg, onclick: () => toggleMax(id) }),
+        h("button", { class: "btn tbtn", "aria-label": "Закрыть", html: closeSvg, onclick: () => closeWin(id) }),
+      ),
+    );
+    const body = h("div", { class: "window__body bevel-in" });
+    const el = h("section", { class: "window bevel-out is-opening", role: "dialog", "aria-label": app.title, "data-id": id },
+      bar,
+      app.menu ? h("nav", { class: "menubar", "aria-hidden": "true" }, app.menu.map((m) => h("span", {}, m))) : null,
+      body,
+    );
+
+    const vw = innerWidth, vh = innerHeight - parseInt(getComputedStyle(document.documentElement).getPropertyValue("--taskbar-h"));
+    let w = Math.min(app.w, vw - 16), hgt = Math.min(app.h, vh - 16);
+    let x, y;
+    if (id === "terminal") {
+      // справа от иконок (левая треть экрана) и повыше: справа внизу пасутся овцы
+      const iconsRight = $("#icons").getBoundingClientRect().right;
+      const avail = vw - iconsRight - 32;
+      if (avail >= 440) w = Math.min(w, avail); // сужаемся, но не уже 440px
+      x = Math.min(vw - w - 16, Math.max(iconsRight + 16, vw * 0.45 - w / 2));
+      y = Math.max(16, vh * 0.32 - hgt / 2);
+    }
+    else { x = Math.min(140 + cascade * 28, vw - w - 8); y = Math.min(30 + cascade * 26, vh - hgt - 8); cascade = (cascade + 1) % 8; }
+    Object.assign(el.style, { left: `${Math.max(0, x)}px`, top: `${Math.max(0, y)}px`, width: `${w}px`, height: `${hgt}px` });
+    el.addEventListener("animationend", () => el.classList.remove("is-opening"), { once: true });
+
+    const win = { id, el, body, setStatus: null, onFocus: null };
+    const content = app.build(win);
+    body.append(content.body || content);
+    if (content.status) el.append(content.status);
+    win.onFocus = content.onFocus;
+
+    el.addEventListener("pointerdown", () => focusWin(id), true);
+    bar.addEventListener("dblclick", (e) => { if (!e.target.closest(".tbtn")) toggleMax(id); });
+    makeDraggable(el, bar);
+
+    const task = h("button", { class: "btn task", "aria-pressed": "false", title: app.title, onclick: () => onTask(id) },
+      h("img", { src: icon(app.icon), alt: "" }), h("span", {}, app.title));
+    tasks.append(task);
+    winLayer.append(el);
+    open.set(id, { el, task, win });
+    focusWin(id);
+    return true;
+  }
+
+  function focusWin(id) {
+    for (const [oid, w] of open) {
+      const on = oid === id;
+      w.el.classList.toggle("is-active", on);
+      w.task.setAttribute("aria-pressed", String(on && !w.el.classList.contains("is-min")));
+    }
+    const w = open.get(id);
+    if (!w) return;
+    if (w.el.style.zIndex != z) w.el.style.zIndex = ++z;
+    w.win.onFocus?.();
+  }
+  function minimize(id) {
+    const w = open.get(id);
+    w.el.classList.add("is-min");
+    w.el.classList.remove("is-active");
+    w.task.setAttribute("aria-pressed", "false");
+  }
+  function toggleMax(id) { open.get(id).el.classList.toggle("is-max"); }
+  function closeWin(id) {
+    const w = open.get(id);
+    if (!w) return;
+    w.el.remove();
+    w.task.remove();
+    open.delete(id);
+  }
+  function onTask(id) {
+    const w = open.get(id);
+    const isTop = w.el.classList.contains("is-active") && !w.el.classList.contains("is-min");
+    if (isTop) minimize(id);
+    else { w.el.classList.remove("is-min"); focusWin(id); }
+  }
+
+  function makeDraggable(el, handle) {
+    let sx, sy, ox, oy, dragging = false;
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".tbtn") || mqMobile.matches || el.classList.contains("is-max")) return;
+      dragging = true;
+      sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop;
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const desk = winLayer.parentElement.getBoundingClientRect();
+      const nx = Math.min(Math.max(ox + e.clientX - sx, 60 - el.offsetWidth), desk.width - 60);
+      const ny = Math.min(Math.max(oy + e.clientY - sy, 0), desk.height - 30);
+      el.style.left = `${nx}px`; el.style.top = `${ny}px`;
+    });
+    const stop = () => { dragging = false; };
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  }
+
+  /* ================= icons (desktop + explorer) ================= */
+  function iconButton({ label, img, onOpen, href }) {
+    const tag = href ? "a" : "button";
+    const el = h(tag, { class: "icon", href, target: href ? "_blank" : null, rel: href ? "noopener" : null },
+      h("img", { class: "icon__img", src: icon(img), alt: "" }),
+      h("span", { class: "icon__label" }, label));
+    if (!href) {
+      el.addEventListener("click", (e) => {
+        document.querySelectorAll(".icon.is-selected").forEach((i) => i.classList.remove("is-selected"));
+        el.classList.add("is-selected");
+        if (mqCoarse.matches || e.detail === 0) onOpen(); // touch or keyboard: single activation
+      });
+      el.addEventListener("dblclick", onOpen);
+    }
+    return el;
+  }
+
+  function renderDesktop() {
+    const list = $("#icons");
+    const SYSTEM = { terminal: "Терминал", projects: "Проекты", readme: "readme.txt" };
+    const projectItem = (p) => ({ label: p.title, img: p.icon, onOpen: () => openApp(p.id) });
+    const items = (D.desktop || ["terminal", "projects", "*", "readme"]).flatMap((key) => {
+      if (key === "*") return inFolder(null).map(projectItem);
+      if (SYSTEM[key]) return [{ label: SYSTEM[key], img: APPS[key].icon, onOpen: () => openApp(key) }];
+      const f = D.folders.find((x) => x.id === key);
+      if (f) return [{ label: f.title, img: f.icon, onOpen: () => openApp(f.id) }];
+      const p = D.projects.find((x) => x.id === key);
+      return p ? [projectItem(p)] : [];
+    });
+    for (const it of items) list.append(h("li", {}, iconButton(it)));
+    $("#desktop").addEventListener("pointerdown", (e) => {
+      if (!e.target.closest(".icon")) document.querySelectorAll(".icon.is-selected").forEach((i) => i.classList.remove("is-selected"));
+    });
+  }
+
+  /* ================= app builders ================= */
+  function buildReadme() {
+    const body = h("div", { class: "paper" });
+    body.innerHTML = linkify(esc(README));
+    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, "UTF-8"), h("span", { class: "bevel-in" }, `Стр 1, стлб 1`)) };
+  }
+
+  function buildExplorer(fid = null) {
+    const root = fid === null;
+    const items = [
+      ...(root ? D.folders.map((f) => iconButton({ label: f.title, img: f.icon, onOpen: () => openApp(f.id) })) : []),
+      ...inFolder(fid).map((p) => iconButton({ label: p.title, img: p.icon, onOpen: () => openApp(p.id) })),
+      ...(root ? D.links.map((l) => iconButton({ label: l.title, img: l.icon || "link", href: l.url })) : []),
+    ];
+    const body = h("div", { class: "explorer" }, items);
+    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, `Объектов: ${items.length}`), h("span", { class: "bevel-in" }, root ? "~/projects" : `~/projects/${fid}`)) };
+  }
+
+  // kind — свободный текст; для коротких ключей есть расшифровка
+  const KIND = { web: "веб-приложение", telegram: "telegram-бот", infra: "инфраструктура", site: "сайт" };
+  function buildProject(win, p) {
+    const linkBtn = (label, href, primary) => h("a", {
+      class: `btn${primary ? " btn--primary" : ""}`, href: href || null, target: "_blank", rel: "noopener",
+      "aria-disabled": href ? null : "true",
+    }, label);
+    const body = h("div", { class: "app" },
+      h("div", { class: "app__head" },
+        h("img", { class: "icon__img", src: icon(p.icon), alt: "" }),
+        h("div", {}, h("h2", {}, p.title), h("div", { class: "app__kind" }, KIND[p.kind] || p.kind))),
+      h("p", { class: "app__desc bevel-in" }, p.description),
+      h("ul", { class: "app__chips" }, p.stack.map((s) => h("li", { class: "bevel-out" }, s))),
+      h("div", { class: "app__actions" },
+        linkBtn("GitHub", p.repo),
+        linkBtn(p.url_label || (p.kind === "telegram" ? "Открыть бота" : "Открыть"), p.url, true)),
+    );
+    const st = p.status === "active" ? "● работает" : "◌ в разработке";
+    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, st), h("span", { class: "bevel-in" }, p.url ? short(p.url) : "—")) };
+  }
+
+  /* ================= terminal ================= */
+  let termBooted = false;
+  function buildTerminal() {
+    const out = h("div", { class: "term__out", role: "log", "aria-live": "polite" });
+    const promptHTML = `<span class="c-ok">${esc(OS.user)}@${esc(OS.host)}</span><b>:</b><span class="c-dir">~</span><b>$</b> `;
+    const input = h("input", {
+      class: "term__input", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
+      "aria-label": "Команда", enterkeyhint: "send",
+    });
+    const row = h("div", { class: "term__row" }, h("span", { class: "term__prompt", html: promptHTML }), input);
+    const body = h("div", { class: "term" }, out, row);
+
+    const history = store.get("term.history", []);
+    let hIdx = history.length;
+
+    const print = (html = "", cls) => {
+      out.append(h("div", { class: `term__line${cls ? " " + cls : ""}`, html }));
+      body.scrollTop = body.scrollHeight;
+    };
+    const focus = () => { if (!mqCoarse.matches) input.focus({ preventScroll: true }); };
+
+    body.addEventListener("click", () => {
+      if (getSelection().toString()) return;
+      input.focus({ preventScroll: true });
+    });
+
+    const names = () => [...D.folders.map((f) => f.id + "/"), ...D.projects.map((p) => p.id), "readme.txt"];
+    // принимает "id", "id/", "folder/id" и "~/…"
+    const norm = (q) => q.replace(/^~\/?/, "").replace(/^projects\/?/, "").replace(/\/+$/, "");
+    const findProject = (q) => { const n = norm(q).split("/").pop(); return D.projects.find((p) => p.id === n || p.title === n); };
+    const findFolder = (q) => D.folders.find((f) => f.id === norm(q) || f.title === norm(q));
+    // длинные ссылки (магазины расширений и т.п.) сокращаем до хоста
+    const label = (href) => { const s = short(href); return s.length > 48 ? s.split("/")[0] + "/…" : s; };
+    const a = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text ?? label(href))}</a>`;
+    const linkOf = (p) => (p.repo ? a(p.repo) : p.url ? a(p.url) : `<span class="c-dim">${esc(p.description || "(private)")}</span>`);
+
+    const lsList = (fid) => {
+      const list = inFolder(fid);
+      const subs = fid === null ? D.folders : [];
+      const extra = fid === null ? ["readme.txt"] : [];
+      const pad = Math.min(20, Math.max(...list.map((p) => p.id.length + 1), ...subs.map((f) => f.id.length + 1), ...extra.map((x) => x.length)) + 3); // длинные имена просто сдвигают ссылку
+      const row = (name, cls, rest) => print(`<span class="ls-name ${cls}" style="--pad:${pad}ch">${esc(name)}</span><span>${rest}</span>`, "ls-row");
+      for (const f of subs) row(f.id + "/", "c-dir", `<span class="c-dim">папка, ${inFolder(f.id).length} шт. — ls ${esc(f.id)}</span>`);
+      for (const p of list) row(p.id + "/", "c-dir", linkOf(p));
+      if (extra.length) row("readme.txt", "", '<span class="c-dim">cat readme.txt</span>');
+    };
+
+    const describe = (p) => {
+      print(`<span class="c-dir">${esc(p.id)}/</span>  <span class="c-dim">[${esc(KIND[p.kind] || p.kind)}]</span>`);
+      print(`  ${esc(p.description)}`);
+      print(`  <span class="c-dim">stack:</span> ${esc(p.stack.join(", "))}`);
+      print(`  <span class="c-dim">site: </span> ${p.url ? a(p.url) : '<span class="c-dim">—</span>'}`);
+      print(`  <span class="c-dim">repo: </span> ${p.repo ? a(p.repo) : '<span class="c-dim">(private)</span>'}`);
+    };
+
+    const COMMANDS = {
+      help: { d: "эта справка", run() {
+        print("Доступные команды:");
+        for (const [name, c] of Object.entries(COMMANDS)) if (!c.hidden) print(`  <span class="c-hi">${name.padEnd(10)}</span>${esc(c.d)}`);
+        print('<span class="c-dim">Tab — автодополнение, ↑/↓ — история, Ctrl+L — очистить</span>');
+      } },
+      ls: { d: "проекты и ссылки на GitHub  (ls -l — подробно)", run(args) {
+        const long = args.some((x) => /^-\w*l/.test(x));
+        const target = args.find((x) => !x.startsWith("-"));
+        let fid = null;
+        if (target && !["~", "~/", ".", "./"].includes(target)) {
+          const f = findFolder(target);
+          if (f) fid = f.id;
+          else {
+            const p = findProject(target);
+            if (p) return describe(p);
+            if (target === "readme.txt") return print("readme.txt");
+            return print(`ls: нет доступа к '${esc(target)}': нет такого файла или каталога`, "c-err");
+          }
+        }
+        if (long) {
+          for (const p of inFolder(fid)) { describe(p); print(""); }
+          if (fid === null) for (const f of D.folders) print(`<span class="c-dir">${esc(f.id)}/</span>  <span class="c-dim">[папка] ls ${esc(f.id)}</span>`);
+          return;
+        }
+        lsList(fid);
+      } },
+      open: { d: "открыть проект или папку в окне:  open kbzhuoverkill", run(args) {
+        const q = args[0];
+        if (!q) return print("использование: open &lt;имя&gt;", "c-err");
+        const p = findProject(q), f = findFolder(q);
+        const id = f ? f.id : p ? p.id : q === "readme.txt" ? "readme" : APPS[q] ? q : null;
+        if (!id) return print(`open: '${esc(q)}' не найден. Посмотрите ls`, "c-err");
+        print(`<span class="c-dim">запускаю ${esc(q)}…</span>`);
+        openApp(id);
+      } },
+      cat: { d: "показать файл:  cat readme.txt", run(args) {
+        const q = args[0];
+        if (!q) return print("использование: cat &lt;файл&gt;", "c-err");
+        if (q === "readme.txt") return print(esc(README));
+        if (findProject(q) || findFolder(q)) return print(`cat: ${esc(q)}: это каталог. Попробуйте <span class="c-hi">ls ${esc(q)}</span>`, "c-err");
+        print(`cat: ${esc(q)}: нет такого файла`, "c-err");
+      } },
+      whoami: { d: "кто здесь", run() { D.terminal.whoami.forEach((l) => print(rich(l))); } },
+      github: { d: "открыть профиль на GitHub", run() { print(a(D.github)); window.open(D.github, "_blank", "noopener"); } },
+      neofetch: { d: "о системе", run() {
+        const up = Math.floor((Date.now() - bootedAt) / 1000);
+        const art = ["      .--.      ", "   .-(    ).    ", "  (___.__)__)   ", "                ", "  karpov.cloud  "];
+        const info = [
+          `<span class="c-ok">${esc(OS.user)}@${esc(OS.host)}</span>`,
+          `<span class="c-hi">OS:</span> ${esc(OS.name)} ${esc(OS.version)}`,
+          `<span class="c-hi">Kernel:</span> k3s`,
+          `<span class="c-hi">Uptime:</span> ${Math.floor(up / 60)} мин ${up % 60} с`,
+          `<span class="c-hi">Projects:</span> ${D.projects.length}`,
+          `<span class="c-hi">Shell:</span> ksh (karpov shell)`,
+          `<span class="c-hi">Resolution:</span> ${innerWidth}x${innerHeight}`,
+        ];
+        for (let i = 0; i < Math.max(art.length, info.length); i++) print(`<span class="art">${esc(art[i] || " ".repeat(16))}</span>  ${info[i] || ""}`);
+      } },
+      date: { d: "текущая дата", run() { print(esc(new Date().toLocaleString("ru-RU", { dateStyle: "full", timeStyle: "medium" }))); } },
+      echo: { d: "повторить текст", run(args) { print(esc(args.join(" "))); } },
+      history: { d: "история команд", run() { history.forEach((c, i) => print(`${String(i + 1).padStart(4)}  ${esc(c)}`)); } },
+      clear: { d: "очистить экран", run() { out.replaceChildren(); } },
+      exit: { d: "закрыть терминал", run() { setTimeout(() => closeWin("terminal"), 150); } },
+      pwd: { hidden: true, run() { print(`/home/${esc(OS.user)}`); } },
+      cd: { hidden: true, run(args) {
+        const f = args[0] && findFolder(args[0]);
+        if (f) { print(`<span class="c-dim">это витрина, а не настоящая ФС — вот что в ${esc(f.id)}/:</span>`); return lsList(f.id); }
+        const p = args[0] && findProject(args[0]);
+        if (p) { print(`<span class="c-dim">это витрина, а не настоящая ФС — вот что внутри:</span>`); describe(p); }
+        else print('<span class="c-dim">здесь только ~, и в ней уютно</span>');
+      } },
+      sudo: { hidden: true, run() { print(`${esc(OS.user)} не в файле sudoers. Об этом инциденте будет сообщено.`, "c-err"); } },
+      ll: { hidden: true, run() { COMMANDS.ls.run(["-l"]); } },
+    };
+
+    const exec = (line) => {
+      print(`${promptHTML}${esc(line)}`);
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      if (history[history.length - 1] !== trimmed) { history.push(trimmed); if (history.length > 100) history.shift(); store.set("term.history", history); }
+      hIdx = history.length;
+      const [cmd, ...args] = trimmed.split(/\s+/);
+      const c = COMMANDS[cmd.toLowerCase()];
+      if (c) c.run(args);
+      else print(`${esc(cmd)}: команда не найдена. Наберите <span class="c-hi">help</span>`, "c-err");
+    };
+
+    const complete = () => {
+      const v = input.value;
+      const parts = v.split(/\s+/);
+      const last = parts[parts.length - 1];
+      const pool = parts.length === 1 ? Object.keys(COMMANDS).filter((k) => !COMMANDS[k].hidden) : names();
+      const hits = pool.filter((x) => x.startsWith(last));
+      if (hits.length === 1) { parts[parts.length - 1] = hits[0] + (parts.length === 1 ? " " : ""); input.value = parts.join(" "); }
+      else if (hits.length > 1) { print(`${promptHTML}${esc(v)}`); print(hits.map(esc).join("   ")); }
+    };
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { exec(input.value); input.value = ""; }
+      else if (e.key === "Tab") { e.preventDefault(); complete(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (hIdx > 0) input.value = history[--hIdx]; }
+      else if (e.key === "ArrowDown") { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] ?? ""; }
+      else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); out.replaceChildren(); }
+      else if (e.key === "c" && e.ctrlKey && !getSelection().toString()) { print(`${promptHTML}${esc(input.value)}^C`); input.value = ""; }
+      body.scrollTop = body.scrollHeight;
+    });
+
+    // boot
+    const motd = () => D.terminal.motd.forEach((l) => print(rich(l)));
+    if (termBooted) { motd(); }
+    else {
+      termBooted = true;
+      row.hidden = true;
+      const lines = D.terminal.boot.map(rich);
+      const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let i = 0;
+      const step = () => {
+        if (i < lines.length) { print(lines[i++]); setTimeout(step, fast ? 0 : 110); }
+        else { motd(); row.hidden = false; focus(); }
+      };
+      step();
+    }
+
+    return { body, onFocus: focus };
+  }
+
+  /* ================= start menu, clock, crt, shutdown ================= */
+  function setupChrome() {
+    const btn = $("#start-btn"), menu = $("#start-menu"), items = $("#start-items");
+    const toggle = (show = menu.hidden) => { menu.hidden = !show; btn.setAttribute("aria-expanded", String(show)); };
+    const item = (label, img, onclick) => h("li", {}, h("button", { role: "menuitem", onclick: () => { toggle(false); onclick(); } }, h("img", { src: icon(img), alt: "" }), label));
+    items.append(...[
+      item("Терминал", "terminal", () => openApp("terminal")),
+      D.desktop.includes("projects") ? item("Проекты", "folder", () => openApp("projects")) : null,
+      D.folders.map((f) => item(f.title, f.icon, () => openApp(f.id))),
+      item("readme.txt", "doc", () => openApp("readme")),
+      h("li", {}, h("hr")),
+      D.links.length ? h("li", {}, h("hr")) : null,
+      D.links.map((l) => h("li", {}, h("a", { role: "menuitem", href: l.url, target: "_blank", rel: "noopener", onclick: () => toggle(false) }, h("img", { src: icon(l.icon || "link"), alt: "" }), l.title))),
+      h("li", {}, h("hr")),
+      item("Завершить работу…", "power", shutdown),
+    ].flat().filter(Boolean));
+    btn.addEventListener("click", () => toggle());
+    document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) toggle(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggle(false); btn.focus(); } });
+
+    const clock = $("#clock");
+    const tick = () => { const d = new Date(); clock.textContent = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); clock.dateTime = d.toISOString(); };
+    tick(); setInterval(tick, 10000);
+
+    const themeBtn = $("#theme-toggle");
+    const setTheme = (t) => {
+      document.documentElement.dataset.theme = t;
+      themeBtn.querySelector("img").src = icon(t === "dark" ? "moon" : "sun");
+      themeBtn.title = t === "dark" ? "Тема: тёмная" : "Тема: светлая";
+      themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+    };
+    setTheme(document.documentElement.dataset.theme || OS.theme_default || "dark");
+    themeBtn.addEventListener("click", () => {
+      const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(t); store.set("theme", t);
+    });
+
+    const crtBtn = $("#crt-toggle");
+    const setCrt = (on) => { document.body.classList.toggle("crt-on", on); crtBtn.setAttribute("aria-pressed", String(on)); store.set("crt", on); };
+    setCrt(store.get("crt", OS.crt_default !== false));
+    crtBtn.addEventListener("click", () => setCrt(!document.body.classList.contains("crt-on")));
+  }
+
+  function shutdown() {
+    const scr = $("#shutdown");
+    const [wait, safe, hint] = [".shutdown__wait", ".shutdown__safe", ".shutdown__hint"].map((s) => $(s, scr));
+    [...open.keys()].forEach(closeWin);
+    wait.hidden = false; safe.hidden = true; hint.hidden = true;
+    hint.firstChild.textContent = mqCoarse.matches ? "коснитесь экрана, чтобы включить снова" : "нажмите любую клавишу, чтобы включить снова";
+    scr.hidden = false;
+    // как раньше: сначала «подождите…», потом можно выключать
+    const t = setTimeout(() => { wait.hidden = true; safe.hidden = false; hint.hidden = false; }, 1600);
+    const wake = () => {
+      clearTimeout(t);
+      scr.hidden = true;
+      removeEventListener("keydown", wake); scr.removeEventListener("click", wake);
+      termBooted = false;
+      openApp("terminal");
+    };
+    setTimeout(() => { addEventListener("keydown", wake); scr.addEventListener("click", wake); }, 1700);
+  }
+
+  /* ================= sheep ================= */
+  // Пасутся в правой нижней четверти рабочего стола. Наведение/тап — пузырь со «статусом».
+  const SPIN = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"];
+  function renderSheep() {
+    const cfg = D.sheep || {};
+    const count = cfg.count ?? 3;
+    const words = cfg.words && cfg.words.length ? cfg.words : ["Thinking", "Pondering", "Ruminating"];
+    if (!count) return;
+
+    const desk = $("#desktop");
+    const layer = h("div", { class: "pasture", "aria-hidden": "true" });
+    desk.insertBefore(layer, $("#windows"));
+    // пузыри — отдельным слоем поверх окон, чтобы не прятались, если овца зашла под окно
+    const talk = h("div", { class: "bubbles", "aria-hidden": "true" });
+    desk.append(talk);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SIZE = () => (mqMobile.matches ? 52 : 64);
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = (arr, not) => { let w; do { w = arr[Math.floor(Math.random() * arr.length)]; } while (arr.length > 1 && w === not); return w; };
+
+    const zone = () => {
+      const r = desk.getBoundingClientRect(), s = SIZE();
+      return { x0: r.width * 0.55, x1: r.width - s - 12, y0: r.height * 0.66, y1: r.height - s - 8 };
+    };
+
+    const flock = Array.from({ length: count }, (_, i) => {
+      const z = zone();
+      const img = h("img", { class: "sheep__img", src: icon("sheep_graze"), alt: "", draggable: "false" });
+      const text = h("span", { class: "bubble__text" });
+      const bubble = h("div", { class: "bubble bevel-out", hidden: true }, text);
+      const el = h("div", { class: "sheep" }, img);
+      layer.append(el);
+      talk.append(bubble);
+      const sh = {
+        el, img, bubble, text,
+        x: rand(z.x0, z.x1), y: z.y0 + (z.y1 - z.y0) * ((i + 0.5) / count) + rand(-10, 10),
+        tx: 0, ty: 0, face: Math.random() < 0.5 ? 1 : -1,
+        state: "graze", until: performance.now() + rand(500, 4000), chew: 0,
+        hover: false, word: null, wordTimer: 0, spinTimer: 0, spin: 0,
+      };
+      const show = () => {
+        sh.hover = true;
+        sh.word = pick(words, sh.word);
+        sh.spin = 0;
+        render(sh);
+        bubble.hidden = false;
+        place(sh);
+        clearInterval(sh.spinTimer); clearInterval(sh.wordTimer);
+        sh.spinTimer = setInterval(() => { sh.spin = (sh.spin + 1) % SPIN.length; render(sh); }, 120);
+        sh.wordTimer = setInterval(() => { sh.word = pick(words, sh.word); render(sh); }, 2600);
+        sh.state = "idle"; sh.img.src = icon("sheep_up");
+      };
+      const hide = () => {
+        sh.hover = false;
+        bubble.hidden = true;
+        clearInterval(sh.spinTimer); clearInterval(sh.wordTimer);
+        sh.until = performance.now() + rand(600, 1500);
+      };
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(); });
+      el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hide(); });
+      el.addEventListener("click", () => (sh.hover && !bubble.hidden && mqCoarse.matches ? hide() : show()));
+      document.addEventListener("pointerdown", (e) => { if (sh.hover && !el.contains(e.target)) hide(); });
+      return sh;
+    });
+
+    function render(sh) {
+      sh.text.textContent = `${SPIN[sh.spin]} ${sh.word}…`;
+    }
+
+    function place(sh) {
+      sh.el.style.transform = `translate(${Math.round(sh.x)}px, ${Math.round(sh.y)}px)`;
+      sh.el.style.zIndex = String(Math.round(sh.y)); // кто ниже — тот ближе
+      sh.img.classList.toggle("is-left", sh.face < 0);
+      if (!sh.bubble.hidden) {
+        const s = SIZE(), right = sh.x > desk.clientWidth - 150;
+        sh.bubble.classList.toggle("is-right", right);
+        sh.bubble.style.transform = right
+          ? `translate(${Math.round(sh.x + s)}px, ${Math.round(sh.y - 10)}px) translate(-100%, -100%)`
+          : `translate(${Math.round(sh.x + s / 2)}px, ${Math.round(sh.y - 10)}px) translate(-50%, -100%)`;
+      }
+    }
+
+    function decide(sh, now) {
+      const r = Math.random();
+      if (reduced || r < 0.5) { sh.state = "graze"; sh.until = now + rand(2500, 7000); sh.img.src = icon("sheep_graze"); }
+      else if (r < 0.75) { sh.state = "idle"; sh.until = now + rand(1000, 2500); sh.img.src = icon("sheep_up"); }
+      else {
+        const z = zone();
+        sh.tx = Math.min(z.x1, Math.max(z.x0, sh.x + rand(-140, 140)));
+        sh.ty = Math.min(z.y1, Math.max(z.y0, sh.y + rand(-50, 50)));
+        sh.face = sh.tx >= sh.x ? 1 : -1;
+        sh.state = "walk"; sh.until = Infinity; sh.img.src = icon("sheep_up");
+      }
+      sh.img.classList.toggle("is-walking", sh.state === "walk");
+    }
+
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const z = zone();
+      for (const sh of flock) {
+        // окно поменяло размер — загоняем овцу обратно на пастбище
+        sh.x = Math.min(z.x1, Math.max(z.x0, sh.x));
+        sh.y = Math.min(z.y1, Math.max(z.y0, sh.y));
+        if (!sh.hover) {
+          if (sh.state === "walk") {
+            const dx = sh.tx - sh.x, dy = sh.ty - sh.y, dist = Math.hypot(dx, dy), step = 22 * dt;
+            if (dist <= step) { sh.x = sh.tx; sh.y = sh.ty; decide(sh, now); }
+            else { sh.x += (dx / dist) * step; sh.y += (dy / dist) * step; }
+          } else if (now > sh.until) decide(sh, now);
+          else if (sh.state === "graze" && now > sh.chew) {
+            // жуёт: изредка поднимает голову на мгновение
+            sh.chew = now + rand(900, 2200);
+            sh.img.src = icon("sheep_up");
+            setTimeout(() => { if (sh.state === "graze" && !sh.hover) sh.img.src = icon("sheep_graze"); }, 350);
+          }
+        }
+        place(sh);
+      }
+      requestAnimationFrame(tick);
+    }
+    flock.forEach((sh) => place(sh));
+    requestAnimationFrame(tick);
+  }
+
+  renderDesktop();
+  renderSheep();
+  setupChrome();
+  openApp("terminal");
+})();

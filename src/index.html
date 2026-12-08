@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="{{theme_color}}">
+  <script>(function(d){var t;try{t=JSON.parse(localStorage.getItem("theme"))}catch(e){}d.dataset.theme=t==="light"||t==="dark"?t:"{{theme_default}}"})(document.documentElement)</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="desktop" class="desktop" aria-label="Рабочий стол">
+    <ul id="icons" class="icons" role="list"></ul>
+    <div id="windows"></div>
+  </main>
+
+  <div id="start-menu" class="start-menu bevel-out" hidden role="menu">
+    <div class="start-menu__side"><span>{{os_name}}</span></div>
+    <ul class="start-menu__items" id="start-items" role="none"></ul>
+  </div>
+
+  <footer class="taskbar bevel-out">
+    <button id="start-btn" class="btn start-btn" aria-haspopup="menu" aria-expanded="false">{{start_label}}
+    </button>
+    <div id="tasks" class="tasks"></div>
+    <div class="tray bevel-in">
+      <button id="theme-toggle" class="tray__btn tray__icon" aria-label="Переключить тему"><img alt=""></button>
+      <button id="crt-toggle" class="tray__btn" title="CRT-эффект">CRT</button>
+      <time id="clock"></time>
+    </div>
+  </footer>
+
+  <div id="shutdown" class="shutdown" hidden>
+    <p class="shutdown__wait">Подождите, идёт завершение работы {{os_name}}…</p>
+    <p class="shutdown__safe" hidden>{{shutdown_text}}</p>
+    <p class="shutdown__hint" hidden>нажмите любую клавишу, чтобы включить снова<span class="blink">_</span></p>
+  </div>
+
+  <div class="crt" aria-hidden="true"></div>
+
+  <script>window.OS_DATA = {{data}};</script>
+  <script src="app.js"></script>
+</body>
+</html>

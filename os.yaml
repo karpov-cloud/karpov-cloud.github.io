@@ -1,0 +1,196 @@
+# Конфиг karpovOS. Правишь здесь → `python3 build.py` → готовый сайт в dist/.
+#
+# Разметка в текстах терминала:  [hi]жёлтый[/]  [ok]зелёный[/]  [dim]серый[/]  [err]красный[/]  [dir]синий[/]
+# Подстановки:  {user} {host} {os} {version} {github} {projects} (число проектов) {date}
+
+site:
+  title: karpov.cloud
+  description: karpov.cloud — веб-приложения, боты и эксперименты
+  lang: ru
+  theme_color: "#2b6a6e"
+  cname: karpov.cloud               # свой домен для GitHub Pages, например karpov.cloud; пусто — без CNAME
+
+os:
+  name: karpovOS
+  version: "1.0"
+  user: guest
+  host: karpov.cloud
+  start_label: Пуск
+  shutdown_text: Теперь питание интернета можно отключить.   # экран «Завершить работу…»
+  crt_default: false       # CRT-полосы по умолчанию (true — включены)
+  theme_default: dark      # dark | light; выбор посетителя запоминается в браузере
+
+github: https://github.com/karpulix
+
+# Порядок иконок на рабочем столе.
+# Системные: terminal, projects (папка со всеми проектами), readme. "*" — все проекты без папки по порядку.
+# Можно перечислять id папок и id проектов вручную.
+desktop: [terminal, "*", plugins, readme]
+
+# Папки. Проект попадает в папку через поле folder: <id папки>.
+# В терминале: ls plugins, open plugins.
+folders:
+  - id: plugins
+    title: Plugins
+    icon: folder
+
+# Дополнительные ссылки: попадают в меню «Пуск» и в папку «Проекты».
+links:
+  - title: GitHub
+    url: https://github.com/karpulix
+
+readme: |
+  readme.txt
+  ==========
+
+  Привет! Это karpov.cloud — витрина моих
+  веб-приложений и ботов. Всё крутится на
+  домашнем k3s-кластере.
+
+  Как пользоваться:
+    * двойной клик по иконке — открыть
+    * в терминале: ls, open <имя>, help
+    * окна таскаются за заголовок
+
+  GitHub: {github}
+
+terminal:
+  boot:
+    - "[dim]{os} {version} (tty1)[/]"
+    - "Проверка памяти ......... [ok]640K ok[/]"
+    - "Монтирование ~/projects .. [ok]ok[/]"
+    - "Найдено проектов: [hi]{projects}[/]"
+    - "[dim]Последний вход: {date} на tty1[/]"
+    - ""
+  motd:
+    - "Добро пожаловать в [hi]{os}[/]."
+    - "Наберите [hi]ls[/], чтобы увидеть проекты, или [hi]help[/] — список команд."
+    - ""
+  whoami:
+    - "{user} — разработчик, держит свой маленький облачный кластер."
+    - "github: {github}"
+
+# Овцы в правом нижнем углу рабочего стола. При наведении (на телефоне — по тапу) показывают «статус».
+# count: 0 — убрать овец.
+sheep:
+  count: 3
+  words:
+    - Thinking
+    - Pondering
+    - Ruminating
+    - Grazing
+    - Working
+    - Resting
+    - Figuring it out
+    - Mulling it over
+    - Noodling
+    - Chewing on it
+    - Wool-gathering
+    - Contemplating
+    - Percolating
+    - Herding thoughts
+    - Munching tokens
+    - Baa-learning
+    - Reticulating splines
+    - Counting humans
+    - Shearing complexity
+    - Fluffing
+
+# Проекты.
+#   icon:   terminal apple bot server cloud folder doc link shield news flame spark key puzzle stop
+#           (пиксельные иконки из src/app.js)
+#   kind:   любой текст, покажется под заголовком (web / telegram / infra / site расшифровываются)
+#   status: active | wip
+#   folder: id папки из folders; без него — в корне ~/projects и на рабочем столе через "*"
+#   url / repo: можно не указывать — кнопка станет неактивной; в ls показывается repo, иначе url
+#   url_label: подпись главной кнопки (по умолчанию «Открыть»)
+#   Текст с двоеточием (": ") бери в кавычки, иначе YAML не разберёт.
+projects:
+  - id: kbzhuoverkill
+    title: kbzhuoverkill
+    icon: apple
+    kind: web
+    description: "КБЖУ-трекер: считает калории, белки, жиры и углеводы."
+    stack: [Next.js, Strapi, Postgres]
+    url: https://kbzhuoverkill.karpov.cloud
+    repo: https://github.com/karpulix/kbzhuoverkill
+    status: active
+
+  - id: telescroll
+    title: telescroll
+    icon: news
+    kind: веб-приложение
+    description: Эфир новостей из Telegram-каналов. Похожие посты собираются в один сюжет, лента на нескольких языках.
+    stack: [Python, Prefect, RabbitMQ, Redis]
+    url: https://telescroll.me/ru
+    status: active
+
+  - id: burnotes
+    title: burnotes
+    icon: flame
+    kind: веб-приложение
+    description: Сгорающие записки. Шифруются прямо в браузере, сервер ключей не видит, после прочтения записка удаляется.
+    stack: [open source, шифрование в браузере]
+    url: https://burnotes.com/
+    repo: https://github.com/karpulix/burnotes
+    status: active
+
+  - id: macos-permission-auditor
+    title: Permissions Auditor
+    icon: shield
+    kind: приложение macOS
+    description: Все разрешения приватности (TCC) всех приложений на одном экране. Можно отозвать или подчистить хвосты от удалённых программ.
+    stack: [Swift, SwiftUI, macOS 26]
+    repo: https://github.com/karpulix/macos-permission-auditor
+    status: active
+
+  - id: ai-cli
+    title: ai-cli
+    icon: spark
+    kind: консольная утилита
+    description: Жмёшь Ctrl+A, пишешь словами, что нужно, и получаешь готовую shell-команду в строке. Ничего не запускается, пока не нажмёшь Enter.
+    stack: [Go, OpenAI-совместимые API]
+    repo: https://github.com/karpulix/ai-cli
+    status: active
+
+  - id: karpov.cloud
+    title: karpov.cloud
+    icon: cloud
+    kind: site
+    description: Вы здесь.
+    stack: [site, github]
+    status: active
+
+  # --- Plugins ---
+  - id: kubectl-secret_d
+    title: kubectl-secret_d
+    folder: plugins
+    icon: key
+    kind: плагин kubectl
+    description: Как kubectl get secret, только сразу показывает расшифрованные значения вместо base64.
+    stack: [Shell, kubectl, Homebrew]
+    repo: https://github.com/karpulix/kubectl-secret_d
+    status: active
+
+  - id: mattermost-highlighter
+    title: Mattermost Highlighter
+    folder: plugins
+    icon: puzzle
+    kind: расширение Chrome
+    description: Подсвечивает в канале корневое сообщение треда, который сейчас открыт справа. Работает с любым self-hosted Mattermost.
+    stack: [JavaScript, Chrome]
+    url: https://chromewebstore.google.com/detail/mattermost-active-thread/fgfmikanfmghikpekkdcjgmgmcbccjhp
+    url_label: Chrome Web Store
+    status: active
+
+  - id: redirect-prevent
+    title: Redirect Prevent
+    folder: plugins
+    icon: stop
+    kind: расширение Chrome
+    description: Ловит попытки страницы перенаправить вас на другой сайт и спрашивает, остаться или перейти.
+    stack: [JavaScript, Chrome]
+    url: https://chromewebstore.google.com/detail/Redirect%20Prevent/fniecocmieeilmnjgondaelhnhoocgaa
+    url_label: Chrome Web Store
+    repo: https://github.com/karpulix/redirect-prevent-chrome
+    status: active
