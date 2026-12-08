@@ -393,7 +393,7 @@
         linkBtn(p.url_label || (p.kind === "telegram" ? "Открыть бота" : "Открыть"), p.url, true)),
     );
     const st = p.status === "active" ? "● работает" : "◌ в разработке";
-    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, st), h("span", { class: "bevel-in" }, p.url ? short(p.url) : "—")) };
+    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, st), h("span", { class: "bevel-in", title: p.url || null }, p.url ? short(p.url).split("/")[0] : "—")) };
   }
 
   /* ================= terminal ================= */

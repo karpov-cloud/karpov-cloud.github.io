@@ -179,9 +179,9 @@ a { color: inherit; }
 .menubar span:first-letter { text-decoration: underline; }
 
 .window__body { flex: 1; min-height: 0; overflow: auto; position: relative; }
-.statusbar { display: flex; gap: 3px; margin-top: 3px; flex: none; font-size: 13px; }
+.statusbar { display: flex; gap: 3px; margin-top: 3px; flex: none; font-size: 13px; min-width: 0; overflow: hidden; }
 .statusbar > * { padding: 2px 8px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.statusbar > :last-child { flex: none; }
+.statusbar > :last-child { flex: 0 1 auto; min-width: 0; max-width: 65%; } /* длинный адрес обрезается многоточием, а не вылезает за окно */
 
 /* ---------- terminal ---------- */
 .term {
