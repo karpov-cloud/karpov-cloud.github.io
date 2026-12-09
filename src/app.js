@@ -1,8 +1,7 @@
 (() => {
   "use strict";
 
-  const D = window.OS_DATA;
-  const OS = D.os;
+  const RAW = window.OS_DATA; // { langs, default_lang, ru: {...}, en: {...} } — собирает build.py
   const $ = (s, r = document) => r.querySelector(s);
   const mqMobile = matchMedia("(max-width: 720px)");
   const mqCoarse = matchMedia("(pointer: coarse)");
@@ -14,6 +13,106 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
   };
+
+  /* ================= i18n ================= */
+  // Язык: ?lang=… в ссылке → выбор посетителя → языки браузера по порядку → язык по умолчанию из os.yaml
+  const LANGS = RAW.langs;
+  const LANG = (() => {
+    const ok = (l) => (LANGS.includes(l) ? l : null);
+    const fromUrl = ok(new URLSearchParams(location.search).get("lang"));
+    if (fromUrl) return fromUrl;
+    const saved = ok(store.get("lang", null));
+    if (saved) return saved;
+    for (const l of navigator.languages || [navigator.language || ""]) {
+      const code = ok(String(l).slice(0, 2).toLowerCase());
+      if (code) return code;
+    }
+    return RAW.default_lang;
+  })();
+  document.documentElement.lang = LANG;
+  const D = RAW[LANG];
+  const OS = D.os;
+  const LOCALE = { ru: "ru-RU", en: "en-US" }[LANG] || LANG;
+
+  function setLang(next) {
+    if (next === LANG || !LANGS.includes(next)) return;
+    store.set("lang", next);
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) { url.searchParams.set("lang", next); location.replace(url); }
+    else location.reload();
+  }
+
+  // Тексты интерфейса. Тексты про проекты и т.п. — в os.yaml.
+  const I18N = {
+    ru: {
+      desktop: "Рабочий стол",
+      "app.terminal": "Терминал", "app.projects": "Проекты", "app.notepad": "readme.txt — Блокнот",
+      "menu.file": "Файл", "menu.edit": "Правка", "menu.view": "Вид", "menu.search": "Поиск", "menu.help": "Справка",
+      "win.min": "Свернуть", "win.max": "Развернуть", "win.close": "Закрыть",
+      "readme.pos": "Стр 1, стлб 1", "explorer.count": "Объектов: {n}",
+      "kind.web": "веб-приложение", "kind.telegram": "telegram-бот", "kind.infra": "инфраструктура", "kind.site": "сайт",
+      "kind.macos": "приложение macOS", "kind.cli": "консольная утилита", "kind.kubectl": "плагин kubectl", "kind.chrome": "расширение Chrome",
+      "proj.open": "Открыть", "proj.openBot": "Открыть бота", "proj.active": "● работает", "proj.wip": "◌ в разработке",
+      "term.input": "Команда", "term.folder": "папка, {n} шт. — ls {id}", "term.folderLong": "[папка] ls {id}",
+      "term.launching": "запускаю {x}…", "term.uptime": "{m} мин {s} с",
+      "help.title": "Доступные команды:", "help.footer": "Tab — автодополнение, ↑/↓ — история, Ctrl+L — очистить",
+      "cmd.help": "эта справка", "cmd.ls": "проекты и ссылки на GitHub  (ls -l — подробно)",
+      "cmd.open": "открыть проект или папку в окне:  open kbzhuoverkill", "cmd.cat": "показать файл:  cat readme.txt",
+      "cmd.whoami": "кто здесь", "cmd.github": "открыть профиль на GitHub", "cmd.neofetch": "о системе",
+      "cmd.date": "текущая дата", "cmd.echo": "повторить текст", "cmd.history": "история команд",
+      "cmd.clear": "очистить экран", "cmd.lang": "язык интерфейса:  lang en | lang ru", "cmd.exit": "закрыть терминал",
+      "err.ls": "ls: нет доступа к '{x}': нет такого файла или каталога",
+      "err.openUsage": "использование: open &lt;имя&gt;", "err.openNotFound": "open: '{x}' не найден. Посмотрите ls",
+      "err.catUsage": "использование: cat &lt;файл&gt;",
+      "err.catDir": "cat: {x}: это каталог. Попробуйте <span class=\"c-hi\">ls {x}</span>", "err.catNoFile": "cat: {x}: нет такого файла",
+      "err.notFound": "{x}: команда не найдена. Наберите <span class=\"c-hi\">help</span>",
+      "cd.folder": "это витрина, а не настоящая ФС — вот что в {id}/:", "cd.project": "это витрина, а не настоящая ФС — вот что внутри:",
+      "cd.home": "здесь только ~, и в ней уютно",
+      sudo: "{user} не в файле sudoers. Об этом инциденте будет сообщено.",
+      "lang.usage": "использование: lang en | lang ru  (сейчас: {lang})", "lang.switching": "переключаю язык…",
+      "start.shutdown": "Завершить работу…",
+      "tray.themeDark": "Тема: тёмная", "tray.themeLight": "Тема: светлая", "tray.theme": "Переключить тему",
+      "tray.crt": "CRT-эффект", "tray.lang": "Язык: русский. Switch to English",
+      "shutdown.wait": "Подождите, идёт завершение работы {os}…",
+      "shutdown.key": "нажмите любую клавишу, чтобы включить снова", "shutdown.touch": "коснитесь экрана, чтобы включить снова",
+    },
+    en: {
+      desktop: "Desktop",
+      "app.terminal": "Terminal", "app.projects": "Projects", "app.notepad": "readme.txt — Notepad",
+      "menu.file": "File", "menu.edit": "Edit", "menu.view": "View", "menu.search": "Search", "menu.help": "Help",
+      "win.min": "Minimize", "win.max": "Maximize", "win.close": "Close",
+      "readme.pos": "Ln 1, Col 1", "explorer.count": "{n} object(s)",
+      "kind.web": "web app", "kind.telegram": "Telegram bot", "kind.infra": "infrastructure", "kind.site": "website",
+      "kind.macos": "macOS app", "kind.cli": "CLI tool", "kind.kubectl": "kubectl plugin", "kind.chrome": "Chrome extension",
+      "proj.open": "Open", "proj.openBot": "Open bot", "proj.active": "● running", "proj.wip": "◌ in progress",
+      "term.input": "Command", "term.folder": "folder, {n} items — ls {id}", "term.folderLong": "[folder] ls {id}",
+      "term.launching": "launching {x}…", "term.uptime": "{m} min {s} s",
+      "help.title": "Available commands:", "help.footer": "Tab — autocomplete, ↑/↓ — history, Ctrl+L — clear",
+      "cmd.help": "this help", "cmd.ls": "projects and GitHub links  (ls -l for details)",
+      "cmd.open": "open a project or folder in a window:  open kbzhuoverkill", "cmd.cat": "show a file:  cat readme.txt",
+      "cmd.whoami": "who's here", "cmd.github": "open the GitHub profile", "cmd.neofetch": "system info",
+      "cmd.date": "current date", "cmd.echo": "print text", "cmd.history": "command history",
+      "cmd.clear": "clear the screen", "cmd.lang": "interface language:  lang en | lang ru", "cmd.exit": "close the terminal",
+      "err.ls": "ls: cannot access '{x}': No such file or directory",
+      "err.openUsage": "usage: open &lt;name&gt;", "err.openNotFound": "open: '{x}' not found. Try ls",
+      "err.catUsage": "usage: cat &lt;file&gt;",
+      "err.catDir": "cat: {x}: Is a directory. Try <span class=\"c-hi\">ls {x}</span>", "err.catNoFile": "cat: {x}: No such file",
+      "err.notFound": "{x}: command not found. Type <span class=\"c-hi\">help</span>",
+      "cd.folder": "this is a showcase, not a real file system — here's what's in {id}/:",
+      "cd.project": "this is a showcase, not a real file system — here's what's inside:",
+      "cd.home": "there's only ~ here, and it's cozy",
+      sudo: "{user} is not in the sudoers file. This incident will be reported.",
+      "lang.usage": "usage: lang en | lang ru  (current: {lang})", "lang.switching": "switching language…",
+      "start.shutdown": "Shut down…",
+      "tray.themeDark": "Theme: dark", "tray.themeLight": "Theme: light", "tray.theme": "Toggle theme",
+      "tray.crt": "CRT effect", "tray.lang": "Language: English. Переключить на русский",
+      "shutdown.wait": "Please wait while {os} is shutting down…",
+      "shutdown.key": "press any key to power on again", "shutdown.touch": "tap the screen to power on again",
+    },
+  };
+  const t = (key, vars = {}) =>
+    String(I18N[LANG]?.[key] ?? I18N.en[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  const kindLabel = (k) => I18N[LANG]?.[`kind.${k}`] ?? k; // kind — ключ (web, cli…) или свободный текст
 
   function h(tag, attrs = {}, ...kids) {
     const el = document.createElement(tag);
@@ -177,7 +276,7 @@
   // {var} → значение из конфига; [hi]…[/] → цветной span; голые URL → ссылки
   const VARS = {
     user: OS.user, host: OS.host, os: OS.name, version: OS.version, github: D.github,
-    projects: D.projects.length, date: new Date().toLocaleString("ru-RU"),
+    projects: D.projects.length, date: new Date().toLocaleString(LOCALE),
   };
   const fill = (s) => String(s ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in VARS ? VARS[k] : m));
   const linkify = (html) => html.replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${short(u)}</a>`);
@@ -186,8 +285,8 @@
 
   const APPS = {
     terminal: { title: `${OS.user}@${OS.host}: ~`, icon: "terminal", w: 660, h: 430, build: buildTerminal },
-    projects: { title: "Проекты", icon: "folder", w: 500, h: 320, build: () => buildExplorer(null), menu: ["Файл", "Правка", "Вид", "Справка"] },
-    readme: { title: "readme.txt — Блокнот", icon: "doc", w: 460, h: 400, build: buildReadme, menu: ["Файл", "Правка", "Поиск", "Справка"] },
+    projects: { title: t("app.projects"), icon: "folder", w: 500, h: 320, build: () => buildExplorer(null), menu: ["menu.file", "menu.edit", "menu.view", "menu.help"].map((k) => t(k)) },
+    readme: { title: t("app.notepad"), icon: "doc", w: 460, h: 400, build: buildReadme, menu: ["menu.file", "menu.edit", "menu.search", "menu.help"].map((k) => t(k)) },
   };
   for (const p of D.projects) {
     APPS[p.id] = { title: p.title, icon: p.icon, w: 400, h: 360, build: (win) => buildProject(win, p), project: p };
@@ -224,9 +323,9 @@
       h("img", { class: "titlebar__icon", src: icon(app.icon), alt: "" }),
       title,
       h("div", { class: "titlebar__btns" },
-        h("button", { class: "btn tbtn", "aria-label": "Свернуть", html: minSvg, onclick: () => minimize(id) }),
-        h("button", { class: "btn tbtn", "aria-label": "Развернуть", html: maxSvg, onclick: () => toggleMax(id) }),
-        h("button", { class: "btn tbtn", "aria-label": "Закрыть", html: closeSvg, onclick: () => closeWin(id) }),
+        h("button", { class: "btn tbtn", "aria-label": t("win.min"), html: minSvg, onclick: () => minimize(id) }),
+        h("button", { class: "btn tbtn", "aria-label": t("win.max"), html: maxSvg, onclick: () => toggleMax(id) }),
+        h("button", { class: "btn tbtn", "aria-label": t("win.close"), html: closeSvg, onclick: () => closeWin(id) }),
       ),
     );
     const body = h("div", { class: "window__body bevel-in" });
@@ -341,7 +440,7 @@
 
   function renderDesktop() {
     const list = $("#icons");
-    const SYSTEM = { terminal: "Терминал", projects: "Проекты", readme: "readme.txt" };
+    const SYSTEM = { terminal: t("app.terminal"), projects: t("app.projects"), readme: "readme.txt" };
     const projectItem = (p) => ({ label: p.title, img: p.icon, onOpen: () => openApp(p.id) });
     const items = (D.desktop || ["terminal", "projects", "*", "readme"]).flatMap((key) => {
       if (key === "*") return inFolder(null).map(projectItem);
@@ -361,7 +460,7 @@
   function buildReadme() {
     const body = h("div", { class: "paper" });
     body.innerHTML = linkify(esc(README));
-    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, "UTF-8"), h("span", { class: "bevel-in" }, `Стр 1, стлб 1`)) };
+    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, "UTF-8"), h("span", { class: "bevel-in" }, t("readme.pos"))) };
   }
 
   function buildExplorer(fid = null) {
@@ -372,11 +471,9 @@
       ...(root ? D.links.map((l) => iconButton({ label: l.title, img: l.icon || "link", href: l.url })) : []),
     ];
     const body = h("div", { class: "explorer" }, items);
-    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, `Объектов: ${items.length}`), h("span", { class: "bevel-in" }, root ? "~/projects" : `~/projects/${fid}`)) };
+    return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, t("explorer.count", { n: items.length })), h("span", { class: "bevel-in" }, root ? "~/projects" : `~/projects/${fid}`)) };
   }
 
-  // kind — свободный текст; для коротких ключей есть расшифровка
-  const KIND = { web: "веб-приложение", telegram: "telegram-бот", infra: "инфраструктура", site: "сайт" };
   function buildProject(win, p) {
     const linkBtn = (label, href, primary) => h("a", {
       class: `btn${primary ? " btn--primary" : ""}`, href: href || null, target: "_blank", rel: "noopener",
@@ -385,14 +482,14 @@
     const body = h("div", { class: "app" },
       h("div", { class: "app__head" },
         h("img", { class: "icon__img", src: icon(p.icon), alt: "" }),
-        h("div", {}, h("h2", {}, p.title), h("div", { class: "app__kind" }, KIND[p.kind] || p.kind))),
+        h("div", {}, h("h2", {}, p.title), h("div", { class: "app__kind" }, kindLabel(p.kind)))),
       h("p", { class: "app__desc bevel-in" }, p.description),
       h("ul", { class: "app__chips" }, p.stack.map((s) => h("li", { class: "bevel-out" }, s))),
       h("div", { class: "app__actions" },
         linkBtn("GitHub", p.repo),
-        linkBtn(p.url_label || (p.kind === "telegram" ? "Открыть бота" : "Открыть"), p.url, true)),
+        linkBtn(p.url_label || t(p.kind === "telegram" ? "proj.openBot" : "proj.open"), p.url, true)),
     );
-    const st = p.status === "active" ? "● работает" : "◌ в разработке";
+    const st = t(p.status === "active" ? "proj.active" : "proj.wip");
     return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, st), h("span", { class: "bevel-in", title: p.url || null }, p.url ? short(p.url).split("/")[0] : "—")) };
   }
 
@@ -403,7 +500,7 @@
     const promptHTML = `<span class="c-ok">${esc(OS.user)}@${esc(OS.host)}</span><b>:</b><span class="c-dir">~</span><b>$</b> `;
     const input = h("input", {
       class: "term__input", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false",
-      "aria-label": "Команда", enterkeyhint: "send",
+      "aria-label": t("term.input"), enterkeyhint: "send",
     });
     const row = h("div", { class: "term__row" }, h("span", { class: "term__prompt", html: promptHTML }), input);
     const body = h("div", { class: "term" }, out, row);
@@ -438,13 +535,13 @@
       const extra = fid === null ? ["readme.txt"] : [];
       const pad = Math.min(20, Math.max(...list.map((p) => p.id.length + 1), ...subs.map((f) => f.id.length + 1), ...extra.map((x) => x.length)) + 3); // длинные имена просто сдвигают ссылку
       const row = (name, cls, rest) => print(`<span class="ls-name ${cls}" style="--pad:${pad}ch">${esc(name)}</span><span>${rest}</span>`, "ls-row");
-      for (const f of subs) row(f.id + "/", "c-dir", `<span class="c-dim">папка, ${inFolder(f.id).length} шт. — ls ${esc(f.id)}</span>`);
+      for (const f of subs) row(f.id + "/", "c-dir", `<span class="c-dim">${t("term.folder", { n: inFolder(f.id).length, id: esc(f.id) })}</span>`);
       for (const p of list) row(p.id + "/", "c-dir", linkOf(p));
       if (extra.length) row("readme.txt", "", '<span class="c-dim">cat readme.txt</span>');
     };
 
     const describe = (p) => {
-      print(`<span class="c-dir">${esc(p.id)}/</span>  <span class="c-dim">[${esc(KIND[p.kind] || p.kind)}]</span>`);
+      print(`<span class="c-dir">${esc(p.id)}/</span>  <span class="c-dim">[${esc(kindLabel(p.kind))}]</span>`);
       print(`  ${esc(p.description)}`);
       print(`  <span class="c-dim">stack:</span> ${esc(p.stack.join(", "))}`);
       print(`  <span class="c-dim">site: </span> ${p.url ? a(p.url) : '<span class="c-dim">—</span>'}`);
@@ -452,12 +549,12 @@
     };
 
     const COMMANDS = {
-      help: { d: "эта справка", run() {
-        print("Доступные команды:");
+      help: { d: t("cmd.help"), run() {
+        print(t("help.title"));
         for (const [name, c] of Object.entries(COMMANDS)) if (!c.hidden) print(`  <span class="c-hi">${name.padEnd(10)}</span>${esc(c.d)}`);
-        print('<span class="c-dim">Tab — автодополнение, ↑/↓ — история, Ctrl+L — очистить</span>');
+        print(`<span class="c-dim">${t("help.footer")}</span>`);
       } },
-      ls: { d: "проекты и ссылки на GitHub  (ls -l — подробно)", run(args) {
+      ls: { d: t("cmd.ls"), run(args) {
         const long = args.some((x) => /^-\w*l/.test(x));
         const target = args.find((x) => !x.startsWith("-"));
         let fid = null;
@@ -468,62 +565,68 @@
             const p = findProject(target);
             if (p) return describe(p);
             if (target === "readme.txt") return print("readme.txt");
-            return print(`ls: нет доступа к '${esc(target)}': нет такого файла или каталога`, "c-err");
+            return print(t("err.ls", { x: esc(target) }), "c-err");
           }
         }
         if (long) {
           for (const p of inFolder(fid)) { describe(p); print(""); }
-          if (fid === null) for (const f of D.folders) print(`<span class="c-dir">${esc(f.id)}/</span>  <span class="c-dim">[папка] ls ${esc(f.id)}</span>`);
+          if (fid === null) for (const f of D.folders) print(`<span class="c-dir">${esc(f.id)}/</span>  <span class="c-dim">${t("term.folderLong", { id: esc(f.id) })}</span>`);
           return;
         }
         lsList(fid);
       } },
-      open: { d: "открыть проект или папку в окне:  open kbzhuoverkill", run(args) {
+      open: { d: t("cmd.open"), run(args) {
         const q = args[0];
-        if (!q) return print("использование: open &lt;имя&gt;", "c-err");
+        if (!q) return print(t("err.openUsage"), "c-err");
         const p = findProject(q), f = findFolder(q);
         const id = f ? f.id : p ? p.id : q === "readme.txt" ? "readme" : APPS[q] ? q : null;
-        if (!id) return print(`open: '${esc(q)}' не найден. Посмотрите ls`, "c-err");
-        print(`<span class="c-dim">запускаю ${esc(q)}…</span>`);
+        if (!id) return print(t("err.openNotFound", { x: esc(q) }), "c-err");
+        print(`<span class="c-dim">${t("term.launching", { x: esc(q) })}</span>`);
         openApp(id);
       } },
-      cat: { d: "показать файл:  cat readme.txt", run(args) {
+      cat: { d: t("cmd.cat"), run(args) {
         const q = args[0];
-        if (!q) return print("использование: cat &lt;файл&gt;", "c-err");
+        if (!q) return print(t("err.catUsage"), "c-err");
         if (q === "readme.txt") return print(esc(README));
-        if (findProject(q) || findFolder(q)) return print(`cat: ${esc(q)}: это каталог. Попробуйте <span class="c-hi">ls ${esc(q)}</span>`, "c-err");
-        print(`cat: ${esc(q)}: нет такого файла`, "c-err");
+        if (findProject(q) || findFolder(q)) return print(t("err.catDir", { x: esc(q) }), "c-err");
+        print(t("err.catNoFile", { x: esc(q) }), "c-err");
       } },
-      whoami: { d: "кто здесь", run() { D.terminal.whoami.forEach((l) => print(rich(l))); } },
-      github: { d: "открыть профиль на GitHub", run() { print(a(D.github)); window.open(D.github, "_blank", "noopener"); } },
-      neofetch: { d: "о системе", run() {
+      whoami: { d: t("cmd.whoami"), run() { D.terminal.whoami.forEach((l) => print(rich(l))); } },
+      github: { d: t("cmd.github"), run() { print(a(D.github)); window.open(D.github, "_blank", "noopener"); } },
+      neofetch: { d: t("cmd.neofetch"), run() {
         const up = Math.floor((Date.now() - bootedAt) / 1000);
         const art = ["      .--.      ", "   .-(    ).    ", "  (___.__)__)   ", "                ", "  karpov.cloud  "];
         const info = [
           `<span class="c-ok">${esc(OS.user)}@${esc(OS.host)}</span>`,
           `<span class="c-hi">OS:</span> ${esc(OS.name)} ${esc(OS.version)}`,
           `<span class="c-hi">Kernel:</span> k3s`,
-          `<span class="c-hi">Uptime:</span> ${Math.floor(up / 60)} мин ${up % 60} с`,
+          `<span class="c-hi">Uptime:</span> ${t("term.uptime", { m: Math.floor(up / 60), s: up % 60 })}`,
           `<span class="c-hi">Projects:</span> ${D.projects.length}`,
           `<span class="c-hi">Shell:</span> ksh (karpov shell)`,
           `<span class="c-hi">Resolution:</span> ${innerWidth}x${innerHeight}`,
         ];
         for (let i = 0; i < Math.max(art.length, info.length); i++) print(`<span class="art">${esc(art[i] || " ".repeat(16))}</span>  ${info[i] || ""}`);
       } },
-      date: { d: "текущая дата", run() { print(esc(new Date().toLocaleString("ru-RU", { dateStyle: "full", timeStyle: "medium" }))); } },
-      echo: { d: "повторить текст", run(args) { print(esc(args.join(" "))); } },
-      history: { d: "история команд", run() { history.forEach((c, i) => print(`${String(i + 1).padStart(4)}  ${esc(c)}`)); } },
-      clear: { d: "очистить экран", run() { out.replaceChildren(); } },
-      exit: { d: "закрыть терминал", run() { setTimeout(() => closeWin("terminal"), 150); } },
+      date: { d: t("cmd.date"), run() { print(esc(new Date().toLocaleString(LOCALE, { dateStyle: "full", timeStyle: "medium" }))); } },
+      echo: { d: t("cmd.echo"), run(args) { print(esc(args.join(" "))); } },
+      history: { d: t("cmd.history"), run() { history.forEach((c, i) => print(`${String(i + 1).padStart(4)}  ${esc(c)}`)); } },
+      clear: { d: t("cmd.clear"), run() { out.replaceChildren(); } },
+      lang: { d: t("cmd.lang"), run(args) {
+        const next = (args[0] || "").toLowerCase();
+        if (!LANGS.includes(next) || next === LANG) return print(t("lang.usage", { lang: LANG }), next && next !== LANG ? "c-err" : undefined);
+        print(`<span class="c-dim">${t("lang.switching")}</span>`);
+        setTimeout(() => setLang(next), 300);
+      } },
+      exit: { d: t("cmd.exit"), run() { setTimeout(() => closeWin("terminal"), 150); } },
       pwd: { hidden: true, run() { print(`/home/${esc(OS.user)}`); } },
       cd: { hidden: true, run(args) {
         const f = args[0] && findFolder(args[0]);
-        if (f) { print(`<span class="c-dim">это витрина, а не настоящая ФС — вот что в ${esc(f.id)}/:</span>`); return lsList(f.id); }
+        if (f) { print(`<span class="c-dim">${t("cd.folder", { id: esc(f.id) })}</span>`); return lsList(f.id); }
         const p = args[0] && findProject(args[0]);
-        if (p) { print(`<span class="c-dim">это витрина, а не настоящая ФС — вот что внутри:</span>`); describe(p); }
-        else print('<span class="c-dim">здесь только ~, и в ней уютно</span>');
+        if (p) { print(`<span class="c-dim">${t("cd.project")}</span>`); describe(p); }
+        else print(`<span class="c-dim">${t("cd.home")}</span>`);
       } },
-      sudo: { hidden: true, run() { print(`${esc(OS.user)} не в файле sudoers. Об этом инциденте будет сообщено.`, "c-err"); } },
+      sudo: { hidden: true, run() { print(t("sudo", { user: esc(OS.user) }), "c-err"); } },
       ll: { hidden: true, run() { COMMANDS.ls.run(["-l"]); } },
     };
 
@@ -536,7 +639,7 @@
       const [cmd, ...args] = trimmed.split(/\s+/);
       const c = COMMANDS[cmd.toLowerCase()];
       if (c) c.run(args);
-      else print(`${esc(cmd)}: команда не найдена. Наберите <span class="c-hi">help</span>`, "c-err");
+      else print(t("err.notFound", { x: esc(cmd) }), "c-err");
     };
 
     const complete = () => {
@@ -584,38 +687,46 @@
     const toggle = (show = menu.hidden) => { menu.hidden = !show; btn.setAttribute("aria-expanded", String(show)); };
     const item = (label, img, onclick) => h("li", {}, h("button", { role: "menuitem", onclick: () => { toggle(false); onclick(); } }, h("img", { src: icon(img), alt: "" }), label));
     items.append(...[
-      item("Терминал", "terminal", () => openApp("terminal")),
-      D.desktop.includes("projects") ? item("Проекты", "folder", () => openApp("projects")) : null,
+      item(t("app.terminal"), "terminal", () => openApp("terminal")),
+      D.desktop.includes("projects") ? item(t("app.projects"), "folder", () => openApp("projects")) : null,
       D.folders.map((f) => item(f.title, f.icon, () => openApp(f.id))),
       item("readme.txt", "doc", () => openApp("readme")),
       h("li", {}, h("hr")),
       D.links.length ? h("li", {}, h("hr")) : null,
       D.links.map((l) => h("li", {}, h("a", { role: "menuitem", href: l.url, target: "_blank", rel: "noopener", onclick: () => toggle(false) }, h("img", { src: icon(l.icon || "link"), alt: "" }), l.title))),
       h("li", {}, h("hr")),
-      item("Завершить работу…", "power", shutdown),
+      item(t("start.shutdown"), "power", shutdown),
     ].flat().filter(Boolean));
     btn.addEventListener("click", () => toggle());
     document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) toggle(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggle(false); btn.focus(); } });
 
     const clock = $("#clock");
-    const tick = () => { const d = new Date(); clock.textContent = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); clock.dateTime = d.toISOString(); };
+    const tick = () => { const d = new Date(); clock.textContent = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); clock.dateTime = d.toISOString(); };
     tick(); setInterval(tick, 10000);
 
     const themeBtn = $("#theme-toggle");
-    const setTheme = (t) => {
-      document.documentElement.dataset.theme = t;
-      themeBtn.querySelector("img").src = icon(t === "dark" ? "moon" : "sun");
-      themeBtn.title = t === "dark" ? "Тема: тёмная" : "Тема: светлая";
-      themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+    const setTheme = (mode) => {
+      document.documentElement.dataset.theme = mode;
+      themeBtn.querySelector("img").src = icon(mode === "dark" ? "moon" : "sun");
+      themeBtn.title = t(mode === "dark" ? "tray.themeDark" : "tray.themeLight");
+      themeBtn.setAttribute("aria-pressed", String(mode === "dark"));
     };
+    themeBtn.setAttribute("aria-label", t("tray.theme"));
     setTheme(document.documentElement.dataset.theme || OS.theme_default || "dark");
     themeBtn.addEventListener("click", () => {
-      const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      setTheme(t); store.set("theme", t);
+      const mode = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      setTheme(mode); store.set("theme", mode);
     });
 
+    // язык: кнопка показывает текущий, по клику — следующий (перезагрузка страницы)
+    const langBtn = $("#lang-toggle");
+    langBtn.textContent = LANG.toUpperCase();
+    langBtn.title = t("tray.lang");
+    langBtn.addEventListener("click", () => setLang(LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length]));
+
     const crtBtn = $("#crt-toggle");
+    crtBtn.title = t("tray.crt");
     const setCrt = (on) => { document.body.classList.toggle("crt-on", on); crtBtn.setAttribute("aria-pressed", String(on)); store.set("crt", on); };
     setCrt(store.get("crt", OS.crt_default !== false));
     crtBtn.addEventListener("click", () => setCrt(!document.body.classList.contains("crt-on")));
@@ -626,12 +737,14 @@
     const [wait, safe, hint] = [".shutdown__wait", ".shutdown__safe", ".shutdown__hint"].map((s) => $(s, scr));
     [...open.keys()].forEach(closeWin);
     wait.hidden = false; safe.hidden = true; hint.hidden = true;
-    hint.firstChild.textContent = mqCoarse.matches ? "коснитесь экрана, чтобы включить снова" : "нажмите любую клавишу, чтобы включить снова";
+    wait.textContent = t("shutdown.wait", { os: OS.name });
+    safe.textContent = OS.shutdown_text;
+    hint.firstChild.textContent = t(mqCoarse.matches ? "shutdown.touch" : "shutdown.key");
     scr.hidden = false;
     // как раньше: сначала «подождите…», потом можно выключать
-    const t = setTimeout(() => { wait.hidden = true; safe.hidden = false; hint.hidden = false; }, 1600);
+    const timer = setTimeout(() => { wait.hidden = true; safe.hidden = false; hint.hidden = false; }, 1600);
     const wake = () => {
-      clearTimeout(t);
+      clearTimeout(timer);
       scr.hidden = true;
       removeEventListener("keydown", wake); scr.removeEventListener("click", wake);
       termBooted = false;
@@ -765,6 +878,10 @@
     flock.forEach((sh) => place(sh));
     requestAnimationFrame(tick);
   }
+
+  // статичные тексты страницы — на выбранном языке
+  $("#desktop").setAttribute("aria-label", t("desktop"));
+  $("#start-btn").textContent = OS.start_label;
 
   renderDesktop();
   renderSheep();

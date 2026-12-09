@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="desktop" class="desktop" aria-label="Рабочий стол">
+  <main id="desktop" class="desktop">
     <ul id="icons" class="icons" role="list"></ul>
     <div id="windows"></div>
   </main>
@@ -27,20 +27,21 @@
   </div>
 
   <footer class="taskbar bevel-out">
-    <button id="start-btn" class="btn start-btn" aria-haspopup="menu" aria-expanded="false">{{start_label}}
-    </button>
+    <button id="start-btn" class="btn start-btn" aria-haspopup="menu" aria-expanded="false"></button>
     <div id="tasks" class="tasks"></div>
     <div class="tray bevel-in">
-      <button id="theme-toggle" class="tray__btn tray__icon" aria-label="Переключить тему"><img alt=""></button>
-      <button id="crt-toggle" class="tray__btn" title="CRT-эффект">CRT</button>
+      <button id="lang-toggle" class="tray__btn tray__lang"></button>
+      <button id="theme-toggle" class="tray__btn tray__icon"><img alt=""></button>
+      <button id="crt-toggle" class="tray__btn">CRT</button>
       <time id="clock"></time>
     </div>
   </footer>
 
   <div id="shutdown" class="shutdown" hidden>
-    <p class="shutdown__wait">Подождите, идёт завершение работы {{os_name}}…</p>
-    <p class="shutdown__safe" hidden>{{shutdown_text}}</p>
-    <p class="shutdown__hint" hidden>нажмите любую клавишу, чтобы включить снова<span class="blink">_</span></p>
+    <!-- тексты подставляет app.js на языке посетителя -->
+    <p class="shutdown__wait"></p>
+    <p class="shutdown__safe" hidden></p>
+    <p class="shutdown__hint" hidden> <span class="blink">_</span></p>
   </div>
 
   <div class="crt" aria-hidden="true"></div>

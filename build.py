@@ -45,10 +45,33 @@ def known_icons():
     return set(re.findall(r"^\s{4}(\w+): \[", block, re.M))
 
 
-def load_config(path):
+LANGS = ("en", "ru")
+
+
+def is_loc(v):
+    """Локализованное значение: словарь только с ключами языков, например {ru: …, en: …}."""
+    return isinstance(v, dict) and v and set(v) <= set(LANGS)
+
+
+def make_loc(lang, missing):
+    """loc(value, where): строка/список как есть, {ru, en} → нужный язык (нет перевода — берём другой и запоминаем)."""
+    def loc(v, where):
+        if not is_loc(v):
+            return v
+        if lang in v and v[lang] not in (None, ""):
+            return v[lang]
+        missing.add(f"{where}: нет перевода на {lang}, беру {next(iter(v))}")
+        return next(iter(v.values()))
+    return loc
+
+
+def load_config(path, lang, missing):
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     errors, warnings = [], []
     icons = known_icons()
+    loc = make_loc(lang, missing)
+    text = lambda v, where, default="": str(loc(v, where) if v is not None else default)
+    lst = lambda v, where: [str(loc(x, f"{where}[{i}]")) for i, x in enumerate(loc(v, where) or [])]
 
     site = raw.get("site") or {}
     os_ = raw.get("os") or {}
@@ -62,17 +85,19 @@ def load_config(path):
             "host": str(os_.get("host", "localhost")),
             "crt_default": bool(os_.get("crt_default", True)),
             "theme_default": str(os_.get("theme_default", "dark")),
+            "start_label": text(os_.get("start_label"), "os.start_label", "Start"),
+            "shutdown_text": text(os_.get("shutdown_text"), "os.shutdown_text", "It's now safe to turn off the internet."),
         },
         "github": raw.get("github") or "",
         "desktop": raw.get("desktop") or ["terminal", "projects", "*", "readme"],
         "links": [],
         "folders": [],
-        "readme": raw.get("readme") or "",
-        "terminal": {k: [str(x) for x in (terminal.get(k) or [])] for k in ("boot", "motd", "whoami")},
+        "readme": text(raw.get("readme"), "readme"),
+        "terminal": {k: lst(terminal.get(k), f"terminal.{k}") for k in ("boot", "motd", "whoami")},
         "projects": [],
         "sheep": {
             "count": int((raw.get("sheep") or {}).get("count", 3)),
-            "words": [str(w) for w in ((raw.get("sheep") or {}).get("words") or [])],
+            "words": lst((raw.get("sheep") or {}).get("words"), "sheep.words"),
         },
     }
 
@@ -83,7 +108,8 @@ def load_config(path):
         if not isinstance(link, dict) or not link.get("title") or not link.get("url"):
             errors.append(f"links[{i}]: нужны title и url")
             continue
-        data["links"].append({"title": str(link["title"]), "url": str(link["url"]), "icon": link.get("icon", "link")})
+        data["links"].append({"title": text(link["title"], f"links[{i}].title"), "url": text(link["url"], f"links[{i}].url"),
+                              "icon": link.get("icon", "link")})
 
     folder_ids = set()
     for i, f in enumerate(raw.get("folders") or []):
@@ -99,7 +125,7 @@ def load_config(path):
         ficon = f.get("icon", "folder")
         if ficon not in icons:
             warnings.append(f"folders[{fid}]: иконки '{ficon}' нет, будет doc")
-        data["folders"].append({"id": fid, "title": str(f.get("title") or fid), "icon": ficon})
+        data["folders"].append({"id": fid, "title": text(f.get("title"), f"folders[{fid}].title", fid), "icon": ficon})
 
     seen = set()
     for i, p in enumerate(raw.get("projects") or []):
@@ -120,21 +146,22 @@ def load_config(path):
         folder = p.get("folder")
         if folder is not None and str(folder) not in folder_ids:
             errors.append(f"{where}.folder: папки '{folder}' нет в folders")
-        for key in ("url", "repo"):
-            if p.get(key) and not re.match(r"https?://", str(p[key])):
+        url, repo = loc(p.get("url"), f"{where}.url"), loc(p.get("repo"), f"{where}.repo")
+        for key, val in (("url", url), ("repo", repo)):
+            if val and not re.match(r"https?://", str(val)):
                 errors.append(f"{where}.{key}: ожидается http(s)-ссылка")
         data["projects"].append({
             "id": pid,
-            "title": str(p.get("title") or pid),
+            "title": text(p.get("title"), f"{where}.title", pid),
             "icon": icon,
-            "kind": str(p.get("kind", "")),
-            "description": str(p.get("description", "")).strip(),
-            "stack": [str(s) for s in (p.get("stack") or [])],
-            "url": p.get("url") or None,
-            "repo": p.get("repo") or None,
+            "kind": text(p.get("kind"), f"{where}.kind"),
+            "description": text(p.get("description"), f"{where}.description").strip(),
+            "stack": lst(p.get("stack"), f"{where}.stack"),
+            "url": str(url) if url else None,
+            "repo": str(repo) if repo else None,
             "status": str(p.get("status", "active")),
             "folder": str(folder) if folder is not None else None,
-            "url_label": str(p["url_label"]) if p.get("url_label") else None,
+            "url_label": text(p["url_label"], f"{where}.url_label") if p.get("url_label") else None,
         })
 
     for key in data["desktop"]:
@@ -144,15 +171,16 @@ def load_config(path):
     if errors:
         raise ConfigError("\n".join(f"  ✗ {e}" for e in errors))
 
+    default_lang = str(site.get("default_lang", "en"))
+    if default_lang not in LANGS:
+        raise ConfigError(f"  ✗ site.default_lang: один из {', '.join(LANGS)}")
     page = {
-        "title": str(site.get("title", data["os"]["host"])),
-        "description": str(site.get("description", "")),
-        "lang": str(site.get("lang", "ru")),
+        "title": text(site.get("title"), "site.title", data["os"]["host"]),
+        "description": text(site.get("description"), "site.description"),
+        "lang": default_lang,
         "theme_color": str(site.get("theme_color", "#2b6a6e")),
         "os_name": data["os"]["name"],
         "theme_default": data["os"]["theme_default"],
-        "start_label": str(os_.get("start_label", "Пуск")),
-        "shutdown_text": str(os_.get("shutdown_text", "Теперь питание интернета можно отключить")),
         "cname": str(site.get("cname") or "").strip(),
     }
     return page, data, warnings
@@ -217,9 +245,15 @@ def write_favicons(out):
 
 
 def build(out):
-    page, data, warnings = load_config(CONFIG)
-    for w in warnings:
+    # данные собираем под каждый язык; в HTML (заголовок, описание для поисковиков) — язык по умолчанию
+    missing, per_lang = set(), {}
+    for lang in LANGS:
+        per_lang[lang] = load_config(CONFIG, lang, missing)
+    default = per_lang[LANGS[0]][0]["lang"]
+    page, data, warnings = per_lang[default]
+    for w in warnings + sorted(missing):
         print(f"  ! {w}")
+    data = {"langs": list(LANGS), "default_lang": default, **{lang: per_lang[lang][1] for lang in LANGS}}
 
     tpl = (SRC / "index.html").read_text(encoding="utf-8")
     # JSON внутри <script>: экранируем "</", чтобы строка из конфига не закрыла тег
@@ -248,7 +282,8 @@ def build(out):
     shutil.rmtree(out, ignore_errors=True)
     tmp.rename(out)
     shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
-    print(f"✓ собрано: {shown}/  (проектов: {len(data['projects'])}, папок: {len(data['folders'])}, ссылок: {len(data['links'])})")
+    d = data[default]
+    print(f"✓ собрано: {shown}/  (языки: {', '.join(LANGS)}; проектов: {len(d['projects'])}, папок: {len(d['folders'])}, ссылок: {len(d['links'])})")
 
 
 def safe_build(out):

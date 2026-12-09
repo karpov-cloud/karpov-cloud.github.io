@@ -1,12 +1,22 @@
 # Конфиг karpovOS. Правишь здесь → `python3 build.py` → готовый сайт в dist/.
 #
+# Языки: en и ru. Любой текст можно писать одной строкой (тогда он одинаковый для обоих языков)
+# или парой:
+#   description:
+#     en: Calorie tracker
+#     ru: КБЖУ-трекер
+# Нет перевода — покажется другой язык, а build.py напишет, чего не хватает.
+# Язык посетителя: ?lang=en|ru в ссылке → его выбор (переключатель в трее, команда lang) → языки браузера → default_lang.
+#
 # Разметка в текстах терминала:  [hi]жёлтый[/]  [ok]зелёный[/]  [dim]серый[/]  [err]красный[/]  [dir]синий[/]
 # Подстановки:  {user} {host} {os} {version} {github} {projects} (число проектов) {date}
 
 site:
   title: karpov.cloud
-  description: karpov.cloud — веб-приложения, боты и эксперименты
-  lang: ru
+  description:             # для поисковиков и превью ссылок — берётся на языке default_lang
+    en: karpov.cloud — web apps, bots and experiments
+    ru: karpov.cloud — веб-приложения, боты и эксперименты
+  default_lang: en         # en | ru — если ни один язык браузера не подошёл
   theme_color: "#2b6a6e"
   cname: karpov.cloud               # свой домен для GitHub Pages, например karpov.cloud; пусто — без CNAME
 
@@ -15,8 +25,12 @@ os:
   version: "1.0"
   user: guest
   host: karpov.cloud
-  start_label: Пуск
-  shutdown_text: Теперь питание интернета можно отключить.   # экран «Завершить работу…»
+  start_label:
+    en: Start
+    ru: Пуск
+  shutdown_text:           # экран «Завершить работу…»
+    en: It's now safe to turn off the internet.
+    ru: Теперь питание интернета можно отключить.
   crt_default: false       # CRT-полосы по умолчанию (true — включены)
   theme_default: dark      # dark | light; выбор посетителя запоминается в браузере
 
@@ -39,37 +53,67 @@ links:
   - title: GitHub
     url: https://github.com/karpulix
 
-readme: |
-  readme.txt
-  ==========
+readme:
+  en: |
+    readme.txt
+    ==========
 
-  Привет! Это karpov.cloud — весёлая псевдо-операционная система для демонстрации некоторых моих проектов, созданная, конечно, с помощью Claude и ради удовольствия. Почти всё крутится в k3s-кластере.
+    Hi! This is karpov.cloud — a playful pseudo operating system that showcases some of my projects. Made with Claude, of course, and just for fun. Almost everything runs on a k3s cluster.
 
-  Как пользоваться:
-    * двойной клик по иконке — открыть
-    * в терминале: ls, open <имя>, help
-    * окна таскаются за заголовок
+    How to use:
+      * double-click an icon to open it
+      * in the terminal: ls, open <name>, help
+      * drag windows by their title bar
 
-  GitHub: {github}
+    GitHub: {github}
+  ru: |
+    readme.txt
+    ==========
+
+    Привет! Это karpov.cloud — весёлая псевдо-операционная система для демонстрации некоторых моих проектов, созданная, конечно, с помощью Claude и ради удовольствия. Почти всё крутится в k3s-кластере.
+
+    Как пользоваться:
+      * двойной клик по иконке — открыть
+      * в терминале: ls, open <имя>, help
+      * окна таскаются за заголовок
+
+    GitHub: {github}
 
 terminal:
   boot:
-    - "[dim]{os} {version} (tty1)[/]"
-    - "Проверка памяти ......... [ok]640K ok[/]"
-    - "Монтирование ~/projects .. [ok]ok[/]"
-    - "Найдено проектов: [hi]{projects}[/]"
-    - "[dim]Последний вход: {date} на tty1[/]"
-    - ""
+    en:
+      - "[dim]{os} {version} (tty1)[/]"
+      - "Memory check ............ [ok]640K ok[/]"
+      - "Mounting ~/projects ..... [ok]ok[/]"
+      - "Projects found: [hi]{projects}[/]"
+      - "[dim]Last login: {date} on tty1[/]"
+      - ""
+    ru:
+      - "[dim]{os} {version} (tty1)[/]"
+      - "Проверка памяти ......... [ok]640K ok[/]"
+      - "Монтирование ~/projects .. [ok]ok[/]"
+      - "Найдено проектов: [hi]{projects}[/]"
+      - "[dim]Последний вход: {date} на tty1[/]"
+      - ""
   motd:
-    - "Добро пожаловать в [hi]{os}[/]."
-    - "Наберите [hi]ls[/], чтобы увидеть проекты, или [hi]help[/] — список команд."
-    - ""
+    en:
+      - "Welcome to [hi]{os}[/]."
+      - "Type [hi]ls[/] to see the projects or [hi]help[/] for the list of commands."
+      - ""
+    ru:
+      - "Добро пожаловать в [hi]{os}[/]."
+      - "Наберите [hi]ls[/], чтобы увидеть проекты, или [hi]help[/] — список команд."
+      - ""
   whoami:
-    - "{user} — разработчик, держит свой маленький облачный кластер."
-    - "github: {github}"
+    en:
+      - "{user} — a developer who keeps a tiny cloud cluster of their own."
+      - "github: {github}"
+    ru:
+      - "{user} — разработчик, держит свой маленький облачный кластер."
+      - "github: {github}"
 
 # Овцы в правом нижнем углу рабочего стола. При наведении (на телефоне — по тапу) показывают «статус».
-# count: 0 — убрать овец.
+# count: 0 — убрать овец. Слова английские для обоих языков (можно сделать парой en/ru).
 sheep:
   count: 3
   words:
@@ -97,18 +141,23 @@ sheep:
 # Проекты.
 #   icon:   terminal apple bot server cloud folder doc link shield news flame spark key puzzle stop
 #           (пиксельные иконки из src/app.js)
-#   kind:   любой текст, покажется под заголовком (web / telegram / infra / site расшифровываются)
+#   kind:   ключ — переводится сам: web telegram infra site macos cli kubectl chrome;
+#           или любой текст (строкой или парой en/ru)
 #   status: active | wip
 #   folder: id папки из folders; без него — в корне ~/projects и на рабочем столе через "*"
-#   url / repo: можно не указывать — кнопка станет неактивной; в ls показывается repo, иначе url
-#   url_label: подпись главной кнопки (по умолчанию «Открыть»)
+#   url / repo: можно не указывать — кнопка станет неактивной; в ls показывается repo, иначе url.
+#               url тоже можно парой en/ru (разные версии сайта)
+#   url_label: подпись главной кнопки (по умолчанию «Открыть» / Open)
+#   stack: список; отдельный пункт можно сделать парой en/ru
 #   Текст с двоеточием (": ") бери в кавычки, иначе YAML не разберёт.
 projects:
   - id: kbzhuoverkill
     title: kbzhuoverkill
     icon: apple
     kind: web
-    description: "КБЖУ-трекер: считает калории, белки, жиры и углеводы."
+    description:
+      en: "Calorie and macro tracker: counts calories, protein, fat and carbs."
+      ru: "КБЖУ-трекер: считает калории, белки, жиры и углеводы."
     stack: [Next.js, Strapi, Postgres]
     url: https://kbzhuoverkill.karpov.cloud
     repo: https://github.com/karpulix/kbzhuoverkill
@@ -117,18 +166,27 @@ projects:
   - id: telescroll
     title: telescroll
     icon: news
-    kind: веб-приложение
-    description: Эфир новостей из Telegram-каналов. Похожие посты собираются в один сюжет, лента на нескольких языках.
+    kind: web
+    description:
+      en: A live feed of news from Telegram channels. Similar posts are merged into one story, and the feed comes in several languages.
+      ru: Эфир новостей из Telegram-каналов. Похожие посты собираются в один сюжет, лента на нескольких языках.
     stack: [Python, Prefect, RabbitMQ, Redis]
-    url: https://telescroll.me/ru
+    url:
+      en: https://telescroll.me/en
+      ru: https://telescroll.me/ru
     status: active
 
   - id: burnotes
     title: burnotes
     icon: flame
-    kind: веб-приложение
-    description: Сгорающие записки. Шифруются прямо в браузере, сервер ключей не видит, после прочтения записка удаляется.
-    stack: [open source, шифрование в браузере]
+    kind: web
+    description:
+      en: Self-destructing notes. Encrypted right in the browser, the server never sees the keys, and a note is deleted once it's read.
+      ru: Сгорающие записки. Шифруются прямо в браузере, сервер ключей не видит, после прочтения записка удаляется.
+    stack:
+      - open source
+      - en: in-browser encryption
+        ru: шифрование в браузере
     url: https://burnotes.com/
     repo: https://github.com/karpulix/burnotes
     status: active
@@ -136,8 +194,10 @@ projects:
   - id: macos-permission-auditor
     title: Permissions Auditor
     icon: shield
-    kind: приложение macOS
-    description: Все разрешения приватности (TCC) всех приложений на одном экране. Можно отозвать или подчистить хвосты от удалённых программ.
+    kind: macos
+    description:
+      en: Every privacy permission (TCC) of every app on a single screen. Revoke them or clean up leftovers from apps you've already deleted.
+      ru: Все разрешения приватности (TCC) всех приложений на одном экране. Можно отозвать или подчистить хвосты от удалённых программ.
     stack: [Swift, SwiftUI, macOS 26]
     repo: https://github.com/karpulix/macos-permission-auditor
     status: active
@@ -145,9 +205,14 @@ projects:
   - id: ai-cli
     title: ai-cli
     icon: spark
-    kind: консольная утилита
-    description: Жмёшь Ctrl+A, пишешь словами, что нужно, и получаешь готовую shell-команду в строке. Ничего не запускается, пока не нажмёшь Enter.
-    stack: [Go, OpenAI-совместимые API]
+    kind: cli
+    description:
+      en: Press Ctrl+A, describe what you need in plain words and get a ready shell command in your prompt. Nothing runs until you hit Enter.
+      ru: Жмёшь Ctrl+A, пишешь словами, что нужно, и получаешь готовую shell-команду в строке. Ничего не запускается, пока не нажмёшь Enter.
+    stack:
+      - Go
+      - en: OpenAI-compatible APIs
+        ru: OpenAI-совместимые API
     repo: https://github.com/karpulix/ai-cli
     status: active
 
@@ -155,7 +220,9 @@ projects:
     title: karpov.cloud
     icon: cloud
     kind: site
-    description: Вы здесь.
+    description:
+      en: You are here.
+      ru: Вы здесь.
     stack: [site, github]
     status: active
 
@@ -164,8 +231,10 @@ projects:
     title: kubectl-secret_d
     folder: plugins
     icon: key
-    kind: плагин kubectl
-    description: Как kubectl get secret, только сразу показывает расшифрованные значения вместо base64.
+    kind: kubectl
+    description:
+      en: Like kubectl get secret, but shows the decoded values right away instead of base64.
+      ru: Как kubectl get secret, только сразу показывает расшифрованные значения вместо base64.
     stack: [Shell, kubectl, Homebrew]
     repo: https://github.com/karpulix/kubectl-secret_d
     status: active
@@ -174,8 +243,10 @@ projects:
     title: Mattermost Highlighter
     folder: plugins
     icon: puzzle
-    kind: расширение Chrome
-    description: Подсвечивает в канале корневое сообщение треда, который сейчас открыт справа. Работает с любым self-hosted Mattermost.
+    kind: chrome
+    description:
+      en: Highlights the root message of the thread that's currently open on the right. Works with any self-hosted Mattermost.
+      ru: Подсвечивает в канале корневое сообщение треда, который сейчас открыт справа. Работает с любым self-hosted Mattermost.
     stack: [JavaScript, Chrome]
     url: https://chromewebstore.google.com/detail/mattermost-active-thread/fgfmikanfmghikpekkdcjgmgmcbccjhp
     url_label: Chrome Web Store
@@ -185,8 +256,10 @@ projects:
     title: Redirect Prevent
     folder: plugins
     icon: stop
-    kind: расширение Chrome
-    description: Ловит попытки страницы перенаправить вас на другой сайт и спрашивает, остаться или перейти.
+    kind: chrome
+    description:
+      en: Catches pages trying to redirect you to another site and asks whether to stay or go.
+      ru: Ловит попытки страницы перенаправить вас на другой сайт и спрашивает, остаться или перейти.
     stack: [JavaScript, Chrome]
     url: https://chromewebstore.google.com/detail/Redirect%20Prevent/fniecocmieeilmnjgondaelhnhoocgaa
     url_label: Chrome Web Store
