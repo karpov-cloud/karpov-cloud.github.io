@@ -275,6 +275,8 @@ def build(out):
     (tmp / "index.html").write_text(rendered, encoding="utf-8")
     for name in STATIC:
         shutil.copy2(SRC / name, tmp / name)
+    if (SRC / "static").is_dir():  # отдельные страницы (политики и т.п.) — копируются как есть
+        shutil.copytree(SRC / "static", tmp, dirs_exist_ok=True)
     (tmp / ".nojekyll").touch()
     write_favicons(tmp)
     if page["cname"]:
@@ -298,7 +300,7 @@ def safe_build(out):
 
 
 def watched_mtimes():
-    files = [CONFIG, Path(__file__).resolve(), *SRC.iterdir()]
+    files = [CONFIG, Path(__file__).resolve(), *SRC.rglob("*")]
     return {f: f.stat().st_mtime for f in files if f.is_file()}
 
 

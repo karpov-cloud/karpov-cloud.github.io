@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bookmarkOS — Privacy Policy</title>
+<meta name="description" content="Privacy policy of the bookmarkOS Chrome extension: it collects nothing and sends nothing.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; --bg: #f4f1e8; --fg: #1d1d1d; --muted: #666; --line: #1d1d1d; --code: #e6e1d3; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141414; --fg: #e8e6df; --muted: #9a978f; --line: #e8e6df; --code: #2a2a2a; } }
+  html { background: var(--bg); color: var(--fg); }
+  body { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  .date { color: var(--muted); margin: 0 0 2rem; }
+  h2 { font-size: 1rem; margin: 2rem 0 .5rem; border-bottom: 2px solid var(--line); padding-bottom: .25rem; }
+  p { margin: 0 0 1rem; }
+  code { background: var(--code); padding: 0 .3em; }
+  a { color: inherit; }
+  footer { margin-top: 3rem; color: var(--muted); font-size: .875rem; }
+</style>
+</head>
+<body>
+<h1>bookmarkOS — Privacy Policy</h1>
+<p class="date">Last updated: December 10, 2026</p>
+
+<p>bookmarkOS is a Chrome extension that replaces the new tab page with a retro desktop.
+In short: <strong>it collects nothing and sends nothing.</strong></p>
+
+<h2>What it stores</h2>
+<p>Your shortcuts (name, address, pixel icon), their positions on the desktop and your settings (theme, font,
+CRT effect, number of sheep, click mode, terminal options). They are saved with <code>chrome.storage.sync</code>,
+so if Chrome Sync is on, Chrome copies them to your other computers through your Google account. Terminal command
+history and the optional wallpaper image are kept in the local storage of the extension page on your computer only.</p>
+
+<h2>Backups</h2>
+<p>“Save to file” downloads a JSON file with your shortcuts, settings and wallpaper to your computer; it goes
+nowhere else. “Load from file” reads a file you choose.</p>
+
+<h2>What it does not do</h2>
+<p>The extension has no servers and makes no network requests of its own. It does not collect, sell or share any
+personal data, browsing history or analytics. Fonts and images are bundled with the extension.</p>
+
+<h2>Site icons</h2>
+<p>To draw a shortcut's icon, the extension reads the site's favicon from Chrome's own local favicon cache
+(the <code>favicon</code> permission). Nothing is downloaded from the site for this.</p>
+
+<h2>Task manager</h2>
+<p>The task manager and the tray read only counts and device status that Chrome gives any extension page: the
+number of open tabs and windows (never their titles or addresses), battery level, number of CPU cores, approximate
+memory and connection type. “Sleep” and “Mute” act on your tabs only when you click them. None of this is stored
+or sent anywhere.</p>
+
+<h2>Search</h2>
+<p>The terminal's <code>search</code> command passes your query to Chrome's search API, which runs it with the
+search engine you chose in Chrome. The extension does not see or store the results.</p>
+
+<h2>Removing your data</h2>
+<p>Delete shortcuts from the desktop, or remove the extension: Chrome then deletes its storage.</p>
+
+<h2>Contact</h2>
+<p><a href="https://github.com/karpulix">github.com/karpulix</a></p>
+
+<footer><a href="/">karpov.cloud</a></footer>
+</body>
+</html>
