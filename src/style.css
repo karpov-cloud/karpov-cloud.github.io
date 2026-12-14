@@ -177,6 +177,24 @@ a { color: inherit; }
 .menubar { display: flex; gap: 2px; padding: 2px 2px 3px; flex: none; font-size: 14px; }
 .menubar span { padding: 1px 8px; }
 .menubar span:first-letter { text-decoration: underline; }
+/* живое меню (у окна «Сообщение») */
+.menubar.is-live { position: relative; z-index: 3; }
+.menubar__btn { border: 0; background: none; padding: 1px 8px; font: inherit; color: inherit; cursor: default; }
+.menubar__btn::first-letter { text-decoration: underline; }
+.menubar__btn:hover, .menubar__btn[aria-expanded="true"] { background: var(--title-a); color: #fff; }
+.menubar__btn:focus-visible { outline: 1px dotted var(--ink); outline-offset: -2px; }
+.menu { position: absolute; top: 100%; min-width: 210px; padding: 3px; display: grid; animation: win-open .1s steps(3) both; }
+.menu__item {
+  display: flex; justify-content: space-between; gap: 24px; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; padding: 4px 10px 4px 20px; cursor: default;
+}
+.menu__item kbd { font: 12px var(--ui); opacity: .8; }
+.menu__item:hover:not(:disabled), .menu__item:focus-visible { background: var(--title-a); color: #fff; outline: 0; }
+.menu__item:disabled { color: var(--face-sh); text-shadow: 1px 1px var(--face-hi); }
+.menu__sep { border: 0; border-top: 1px solid var(--face-sh); border-bottom: 1px solid var(--face-hi); margin: 3px 2px; }
+.msgbox { width: min(400px, 100%); margin: auto 0; }
+.msgbox__text { display: grid; gap: 8px; font-size: 14px; line-height: 1.4; user-select: text; }
+.msgbox__text p { margin: 0; }
 
 .window__body { flex: 1; min-height: 0; overflow: auto; position: relative; }
 .statusbar { display: flex; gap: 3px; margin-top: 3px; flex: none; font-size: 13px; min-width: 0; overflow: hidden; }
@@ -266,17 +284,36 @@ a { color: inherit; }
 .mail__btns { display: flex; gap: 6px; margin-left: auto; }
 .mail__head { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; }
 .mail__head img { width: 16px; height: 16px; image-rendering: pixelated; }
-.mail__list { list-style: none; margin: 0; padding: 4px; flex: 1 1 0; min-height: 90px; overflow: auto; overscroll-behavior: contain; background: var(--paper); color: var(--paper-ink); }
-.mail__empty { padding: 8px; color: var(--muted); }
-.mail__item { padding: 6px 8px 8px; border-bottom: 1px dotted var(--face-sh); display: grid; gap: 3px; }
-.mail__item:last-child { border-bottom: 0; }
-.mail__meta { display: flex; justify-content: space-between; gap: 8px; font: 12px var(--mono); color: var(--muted); }
-.mail__code { color: #2f8a3e; font-weight: 600; }
-.mail__item.is-failed .mail__code { color: #c4382e; }
-.mail__item.is-failed .mail__body { color: var(--muted); }
-.mail__body { font: 14px/1.4 var(--mono); word-break: break-word; user-select: text; }
-.mail__acts { display: flex; justify-content: flex-end; gap: 6px; }
-.mail__acts .btn { min-height: 24px; padding: 2px 10px; font-size: 13px; }
+/* история — «экран Flipper»: оранжевый, чёрный текст, выбранная строка инверсией */
+.mail__list {
+  list-style: none; margin: 3px; padding: 3px; flex: 1 1 0; min-height: 90px; overflow: auto; overscroll-behavior: contain;
+  background: #ff8c1a; color: #000; font: 13px/1 var(--mono);
+  box-shadow: 0 0 0 2px #2b2b2b, 0 0 0 3px var(--face-sh);
+  scrollbar-color: #000 transparent;
+}
+.mail__empty { padding: 6px; }
+.mail__item { display: grid; grid-template-columns: 1fr auto; align-items: center; border-radius: 3px; }
+.mail__item:hover, .mail__item.is-open, .mail__item:focus-within { background: #000; color: #ff8c1a; }
+.mail__line {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-width: 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 4px 4px 4px 6px; cursor: pointer;
+}
+.mail__line:focus-visible { outline: 1px dotted currentColor; outline-offset: -2px; }
+.mail__when { opacity: .75; min-width: 5ch; } /* время или дата — одной ширины, текст начинается ровно */
+:root:lang(en) .mail__when { min-width: 8ch; }
+.mail__body { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail__code { font-weight: 600; }
+.mail__item.is-failed .mail__body { text-decoration: line-through; text-decoration-thickness: 1px; }
+.mail__acts { display: flex; padding-right: 2px; }
+.mail__act {
+  width: 22px; height: 20px; border: 0; padding: 0; background: none; color: inherit; cursor: pointer;
+  font: 600 15px/1 var(--mono); border-radius: 2px; opacity: .55;
+}
+.mail__item:hover .mail__act, .mail__item.is-open .mail__act, .mail__act:focus-visible { opacity: 1; }
+.mail__act:hover, .mail__act:focus-visible { background: #ff8c1a; color: #000; outline: 0; }
+.mail__more { grid-column: 1 / -1; display: grid; gap: 6px; padding: 2px 8px 8px; justify-items: start; }
+.mail__more p { margin: 0; font: 13px/1.35 var(--mono); word-break: break-word; user-select: text; }
+.mail__more small { font: 11px/1.2 var(--mono); opacity: .75; }
 .btn:disabled { color: var(--face-sh); text-shadow: 1px 1px var(--face-hi); cursor: default; }
 
 /* окошко дозвона поверх окна почты (заголовок окна остаётся видимым и таскается) */
@@ -327,7 +364,6 @@ a { color: inherit; }
 .flip img { display: block; height: auto; image-rendering: pixelated; mix-blend-mode: multiply; }
 .flip--big { width: min(256px, 100%); }
 .flip--sm { width: 128px; }
-.mail__item > .flip { margin: 3px 2px 2px; }
 .mail__picbtn { display: inline-flex; align-items: center; gap: 6px; }
 .mail__picbtn img { width: 16px; height: 16px; image-rendering: pixelated; }
 .mail__att { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--paper); color: var(--paper-ink); }
@@ -377,8 +413,8 @@ a { color: inherit; }
   .picker__out { flex-direction: column; align-items: stretch; }
   .picker__screen { max-width: none; }
 }
-:root[data-theme="dark"] .mail__code, :root[data-theme="dark"] .mail__dial.is-ok .dial__code, :root[data-theme="dark"] .mail__dial.is-ok .dial__dots { color: #6dd47e; }
-:root[data-theme="dark"] .mail__item.is-failed .mail__code, :root[data-theme="dark"] .mail__dial.is-fail .dial__code, :root[data-theme="dark"] .mail__dial.is-fail .dial__dots { color: #ff7a6b; }
+:root[data-theme="dark"] .mail__dial.is-ok .dial__code, :root[data-theme="dark"] .mail__dial.is-ok .dial__dots { color: #6dd47e; }
+:root[data-theme="dark"] .mail__dial.is-fail .dial__code, :root[data-theme="dark"] .mail__dial.is-fail .dial__dots { color: #ff7a6b; }
 
 /* ---------- taskbar ---------- */
 .taskbar {
@@ -498,7 +534,7 @@ body.crt-on .crt { display: block; }
   .term { font-size: 14px; padding: 8px 10px 12px; }
   .task { flex-basis: 44px; max-width: 140px; }
   .start-btn, .task, .tray { height: 42px; }
-  .menubar { display: none; }
+  .menubar:not(.is-live) { display: none; }
 }
 @media (max-width: 420px) {
   .task span { display: none; }

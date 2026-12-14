@@ -93,6 +93,13 @@
       "mail.picAttached": "Картинка {w}×{h}. Текст уйдёт подписью к ней.", "mail.picRemove": "Убрать",
       "mail.picSent": "картинка {w}×{h}", "mail.dial4pic": "Передача картинки…",
       "mail.badPic": "Сервер не смог прочитать картинку.", "mail.bigPic": "Сервер не принял: слишком большое.",
+      "mail.m.send": "Отправить", "mail.m.close": "Закрыть", "mail.m.picture": "Вложить картинку…", "mail.m.unpic": "Убрать картинку",
+      "mail.m.clear": "Очистить письмо", "mail.m.clearSent": "Очистить отправленные",
+      "mail.m.expand": "Раскрыть все строки", "mail.m.collapse": "Свернуть все строки", "mail.m.max": "Развернуть окно", "mail.m.restore": "Вернуть размер окна",
+      "mail.m.how": "Как это работает", "mail.m.about": "О программе",
+      "mail.clearAsk": "Удалить из истории {n} шт.? Это только список в вашем браузере: сами сообщения уже доставлены.",
+      "mail.help": "Сообщение приходит Саше на карманный экранчик 128×64: только латиница, около 25 символов в строке. Лучше коротко, до 100 символов.\nКириллицу переводить не нужно: <b>Привет</b> уйдёт как <b>Privet</b>.\nКартинка — из галереи, из эмодзи или своя. Она уменьшается до 128×64 и становится чёрно-белой прямо в браузере; превью показывает, как будет на экране. Текст уходит подписью к ней.\nНа всех вместе — 30 сообщений в час. Каждое сообщение будит адресата, так что без проверок «а работает ли».\n<b>Ctrl+Enter</b> — отправить. Из терминала: <b>msg zero &lt;текст&gt;</b>.",
+      "mail.about": "<b>Сообщение 1.0</b> для karpovOS.\nМодем 56 000 бит/с, доставка на zero@karpov.cloud.\nОтправленные хранятся только в этом браузере.",
       "pic.tab.gallery": "Галерея", "pic.tab.emoji": "Эмодзи", "pic.tab.file": "Свой файл",
       "pic.invert": "Инверсия", "pic.dither": "Дизеринг", "pic.cancel": "Отмена", "pic.screen": "так будет на экране",
       "pic.none": "Выберите картинку", "pic.noneFile": "Выберите файл", "pic.bad": "Браузер не смог открыть этот файл.",
@@ -152,6 +159,13 @@
       "mail.picAttached": "Picture {w}×{h}. The text goes as its caption.", "mail.picRemove": "Remove",
       "mail.picSent": "picture {w}×{h}", "mail.dial4pic": "Sending picture…",
       "mail.badPic": "The server could not read the picture.", "mail.bigPic": "The server refused it: too large.",
+      "mail.m.send": "Send", "mail.m.close": "Close", "mail.m.picture": "Attach picture…", "mail.m.unpic": "Remove picture",
+      "mail.m.clear": "Clear message", "mail.m.clearSent": "Clear sent items",
+      "mail.m.expand": "Expand all rows", "mail.m.collapse": "Collapse all rows", "mail.m.max": "Maximize window", "mail.m.restore": "Restore window",
+      "mail.m.how": "How it works", "mail.m.about": "About",
+      "mail.clearAsk": "Remove {n} item(s) from the history? This is only the list in your browser: the messages are already delivered.",
+      "mail.help": "The message lands on Sasha's pocket 128×64 screen: Latin letters only, about 25 characters a line. Shorter is better, up to 100 characters.\nNo need to transliterate: Cyrillic is converted on the way.\nA picture comes from the gallery, from an emoji or from your own file. It is shrunk to 128×64 and turned black and white right in the browser; the preview shows it as it will look. The text goes as its caption.\n30 messages an hour for everyone together. Every message wakes the recipient up, so please no “does it work” tests.\n<b>Ctrl+Enter</b> sends. From the terminal: <b>msg zero &lt;text&gt;</b>.",
+      "mail.about": "<b>Message 1.0</b> for karpovOS.\nModem at 56,000 bps, delivery to zero@karpov.cloud.\nSent items are kept only in this browser.",
       "pic.tab.gallery": "Gallery", "pic.tab.emoji": "Emoji", "pic.tab.file": "Your file",
       "pic.invert": "Invert", "pic.dither": "Dithering", "pic.cancel": "Cancel", "pic.screen": "as it looks on the screen",
       "pic.none": "Pick a picture", "pic.noneFile": "Choose a file", "pic.bad": "The browser could not open this file.",
@@ -426,6 +440,7 @@
     const win = { id, el, body, setStatus: null, onFocus: null };
     const content = app.build(win);
     body.append(content.body || content);
+    if (content.menu) el.querySelector(".menubar")?.replaceWith(buildMenubar(content.menu));
     if (content.status) el.append(content.status);
     win.onFocus = content.onFocus;
 
@@ -472,6 +487,64 @@
     const isTop = w.el.classList.contains("is-active") && !w.el.classList.contains("is-min");
     if (isTop) minimize(id);
     else { w.el.classList.remove("is-min"); focusWin(id); }
+  }
+
+  // Меню окна: [{ label, items: [{ label, key, run, disabled: () => bool } | "-"] }].
+  // label пункта может быть функцией — пересчитывается при каждом открытии.
+  function buildMenubar(menus) {
+    const nav = h("nav", { class: "menubar is-live", role: "menubar" });
+    let cur = -1;
+    const tops = [], pops = [];
+    const val = (x) => (typeof x === "function" ? x() : x);
+    function close() {
+      if (cur < 0) return;
+      pops[cur].hidden = true; tops[cur].setAttribute("aria-expanded", "false"); cur = -1;
+      document.removeEventListener("pointerdown", outside, true);
+    }
+    const outside = (e) => { if (!nav.contains(e.target)) close(); };
+    function openMenu(i, focusFirst) {
+      if (cur === i) return;
+      if (cur >= 0) { pops[cur].hidden = true; tops[cur].setAttribute("aria-expanded", "false"); }
+      else document.addEventListener("pointerdown", outside, true);
+      cur = i;
+      const pop = pops[i];
+      pop.replaceChildren(...menus[i].items.map((it) => {
+        if (it === "-") return h("hr", { class: "menu__sep" });
+        return h("button", {
+          class: "menu__item", role: "menuitem", disabled: !!it.disabled?.(),
+          onclick: () => { close(); it.run(); },
+        }, h("span", {}, val(it.label)), h("kbd", {}, it.key || ""));
+      }));
+      pop.hidden = false; tops[i].setAttribute("aria-expanded", "true");
+      // не вылезать за правый край окна (на телефоне «Справка» близко к краю)
+      pop.style.left = `${Math.max(0, Math.min(tops[i].offsetLeft, nav.clientWidth - pop.offsetWidth))}px`;
+      if (focusFirst) pop.querySelector(".menu__item:not(:disabled)")?.focus();
+    }
+    nav.addEventListener("keydown", (e) => {
+      if (cur < 0) return;
+      const items = [...pops[cur].querySelectorAll(".menu__item:not(:disabled)")];
+      const at = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.stopPropagation(); const b = tops[cur]; close(); b.focus(); }
+      else if (e.key === "ArrowDown") items[(at + 1) % items.length]?.focus();
+      else if (e.key === "ArrowUp") items[(at - 1 + items.length) % items.length]?.focus();
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const n = (cur + (e.key === "ArrowRight" ? 1 : menus.length - 1)) % menus.length;
+        openMenu(n, true); tops[n].focus(); pops[n].querySelector(".menu__item:not(:disabled)")?.focus();
+      } else return;
+      e.preventDefault();
+    });
+    menus.forEach((m, i) => {
+      const b = h("button", { class: "menubar__btn", role: "menuitem", "aria-haspopup": "menu", "aria-expanded": "false",
+        onclick: () => (cur === i ? close() : openMenu(i, false)),
+        onpointerenter: () => { if (cur >= 0) openMenu(i, false); },
+        onkeydown: (e) => { if (e.key === "ArrowDown") { e.preventDefault(); openMenu(i, true); } },
+      }, m.label);
+      const pop = h("div", { class: "menu bevel-out", role: "menu", hidden: true });
+      tops.push(b); pops.push(pop);
+      nav.append(b);
+    });
+    nav.append(...pops);
+    return nav;
   }
 
   function makeDraggable(el, handle) {
@@ -855,7 +928,7 @@
     const sendBtn = h("button", { class: "btn btn--primary", onclick: () => send() }, t("mail.send"));
     const picBtn = h("button", { class: "btn mail__picbtn", title: t("mail.picTitle"), onclick: () => picker.open() },
       h("img", { src: icon("picture"), alt: "" }), t("mail.pic"));
-    const list = h("ul", { class: "mail__list bevel-in" });
+    const list = h("ul", { class: "mail__list" });
     const leftLbl = h("span", { class: "bevel-in" }, t("mail.limitInfo"));
     const countLbl = h("span", { class: "bevel-in" });
     const updateCount = () => { count.textContent = `${text.value.length}/${MAIL_MAX}`; };
@@ -937,19 +1010,31 @@
       busy = false; sendBtn.disabled = false;
     }
 
+    // история — как список на экране Flipper: одна низкая строка, по клику раскрывается
+    const expanded = new Set();
+    const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
     function row(e) {
       const ok = e.code === 201;
-      const when = new Date(e.ts).toLocaleString(LOCALE, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      const words = ok ? e.sent : e.text;
-      return h("li", { class: `mail__item${ok ? "" : " is-failed"}` },
-        h("div", { class: "mail__meta" },
-          h("span", {}, when),
-          h("span", { class: "mail__code" }, ok ? `${httpLine(201)} · #${e.noteId}` : `${httpLine(e.code)} · ${t("mail.failed")}`)),
-        e.img ? flipScreen(e.img, "flip--sm") : null,
-        words ? h("div", { class: "mail__body" }, words) : null,
-        h("div", { class: "mail__acts" },
-          ok ? null : h("button", { class: "btn", onclick: () => send(e) }, t("mail.retry")),
-          h("button", { class: "btn", onclick: () => mail.remove(e) }, t("mail.delete"))));
+      const open = expanded.has(e.id);
+      const when = sameDay(e.ts, Date.now())
+        ? new Date(e.ts).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" })
+        : new Date(e.ts).toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit" });
+      const full = new Date(e.ts).toLocaleString(LOCALE, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const words = (ok ? e.sent : e.text) || "";
+      const status = ok ? `#${e.noteId}` : e.code ? String(e.code) : "NC";
+      const toggle = () => { if (expanded.has(e.id)) expanded.delete(e.id); else expanded.add(e.id); render(); };
+      return h("li", { class: `mail__item${ok ? "" : " is-failed"}${open ? " is-open" : ""}` },
+        h("button", { class: "mail__line", "aria-expanded": String(open), title: `${full} · ${httpLine(e.code)}`, onclick: toggle },
+          h("span", { class: "mail__when" }, when),
+          h("span", { class: "mail__body" }, e.img ? h("b", {}, "[pic]") : null, e.img && words ? " " : null, words),
+          h("span", { class: "mail__code" }, ok ? status : `! ${status}`)),
+        h("span", { class: "mail__acts" },
+          ok ? null : h("button", { class: "mail__act", title: t("mail.retry"), "aria-label": t("mail.retry"), onclick: () => send(e) }, "↻"),
+          h("button", { class: "mail__act", title: t("mail.delete"), "aria-label": t("mail.delete"), onclick: () => { expanded.delete(e.id); mail.remove(e); } }, "×")),
+        open ? h("div", { class: "mail__more" },
+          e.img ? flipScreen(e.img, "flip--big") : null,
+          words ? h("p", {}, words) : null,
+          h("small", {}, `${full} · ${ok ? `${httpLine(201)} · #${e.noteId}` : `${httpLine(e.code)} · ${t("mail.failed")}`}`)) : null);
     }
     function render() {
       list.replaceChildren(...(mail.sent.length ? mail.sent.map(row) : [h("li", { class: "mail__empty" }, t("mail.empty"))]));
@@ -959,7 +1044,55 @@
     mail.onChange = render; // msg в терминале тоже попадает в этот список
     updateCount(); render();
 
-    return { body, status: h("div", { class: "statusbar" }, countLbl, leftLbl), onFocus: () => { if (!mqCoarse.matches && dial.hidden && picker.el.hidden) text.focus({ preventScroll: true }); } };
+    // окошко с текстом и кнопками (справка, «о программе», подтверждение)
+    const boxTitle = h("span", { class: "titlebar__title" });
+    const boxBody = h("div", { class: "msgbox__text" });
+    const boxBtns = h("div", { class: "dial__btns picker__btns" });
+    const box = h("div", { class: "mail__dial mail__over", hidden: true },
+      h("div", { class: "dial msgbox bevel-out", role: "dialog" },
+        h("div", { class: "titlebar" }, h("img", { class: "titlebar__icon", src: icon("pager"), alt: "" }), boxTitle),
+        h("div", { class: "picker__body" }, boxBody, boxBtns)));
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); box.hidden = true; text.focus(); } });
+    win.el.append(box);
+    function msgBox(title, paras, buttons = [{ label: "OK" }]) {
+      boxTitle.textContent = title;
+      boxBody.replaceChildren(...paras.map((p) => h("p", { html: p })));
+      boxBtns.replaceChildren(...buttons.map((b, i) => h("button", {
+        class: `btn${i === 0 ? " btn--primary" : ""}`, onclick: () => { box.hidden = true; b.run?.(); if (!b.run) text.focus(); },
+      }, b.label)));
+      box.hidden = false;
+      boxBtns.firstChild.focus();
+    }
+    const overlays = () => !dial.hidden || !picker.el.hidden || !box.hidden;
+    const draft = () => text.value.trim() || att;
+
+    const menu = [
+      { label: t("menu.file"), items: [
+        { label: t("mail.m.send"), key: "Ctrl+Enter", run: () => send(), disabled: () => busy || !draft() },
+        "-",
+        { label: t("mail.m.close"), run: () => closeWin(win.id) },
+      ] },
+      { label: t("menu.edit"), items: [
+        { label: t("mail.m.picture"), run: () => picker.open() },
+        { label: t("mail.m.unpic"), run: () => attach(null), disabled: () => !att },
+        "-",
+        { label: t("mail.m.clear"), run: () => { text.value = ""; updateCount(); attach(null); text.focus(); }, disabled: () => !draft() },
+        { label: t("mail.m.clearSent"), disabled: () => !mail.sent.length, run: () => msgBox(t("mail.m.clearSent"),
+          [t("mail.clearAsk", { n: mail.sent.length })],
+          [{ label: t("mail.delete"), run: () => { expanded.clear(); mail.sent = []; mail.save(); text.focus(); } }, { label: t("pic.cancel") }]) },
+      ] },
+      { label: t("menu.view"), items: [
+        { label: () => t(expanded.size ? "mail.m.collapse" : "mail.m.expand"), disabled: () => !mail.sent.length,
+          run: () => { if (expanded.size) expanded.clear(); else mail.sent.forEach((e) => expanded.add(e.id)); render(); } },
+        { label: () => t(win.el.classList.contains("is-max") ? "mail.m.restore" : "mail.m.max"), run: () => toggleMax(win.id) },
+      ] },
+      { label: t("menu.help"), items: [
+        { label: t("mail.m.how"), run: () => msgBox(t("mail.m.how"), t("mail.help").split("\n")) },
+        { label: t("mail.m.about"), run: () => msgBox(t("mail.m.about"), t("mail.about").split("\n")) },
+      ] },
+    ];
+
+    return { body, menu, status: h("div", { class: "statusbar" }, countLbl, leftLbl), onFocus: () => { if (!mqCoarse.matches && !overlays()) text.focus({ preventScroll: true }); } };
   }
 
   /* ================= terminal ================= */
