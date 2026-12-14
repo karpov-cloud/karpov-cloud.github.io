@@ -61,6 +61,11 @@
       "cmd.whoami": "кто здесь", "cmd.github": "открыть профиль на GitHub", "cmd.neofetch": "о системе",
       "cmd.date": "текущая дата", "cmd.echo": "повторить текст", "cmd.history": "история команд",
       "cmd.clear": "очистить экран", "cmd.lang": "язык интерфейса:  lang en | lang ru", "cmd.exit": "закрыть терминал",
+      "cmd.msg": "написать мне:  msg zero <текст>  (до 200 символов)",
+      "msg.usage": "использование: msg zero &lt;текст&gt;   например: <span class=\"c-hi\">msg zero Привет, Саша!</span>",
+      "msg.usage2": "до {max} символов, кириллица уйдёт латиницей, на всех — 20 сообщений в час. Окно: <span class=\"c-hi\">open mail</span>",
+      "msg.to": "msg: адресата '{x}' нет. Есть только zero", "msg.long": "msg: слишком длинно — {n}/{max} символов",
+      "msg.left": "в этом часе осталось: {n}", "msg.saved": "не отправлено — сохранено в окне «Сообщение», там можно повторить: open mail",
       "err.ls": "ls: нет доступа к '{x}': нет такого файла или каталога",
       "err.openUsage": "использование: open &lt;имя&gt;", "err.openNotFound": "open: '{x}' не найден. Посмотрите ls",
       "err.catUsage": "использование: cat &lt;файл&gt;",
@@ -76,14 +81,14 @@
       "shutdown.wait": "Подождите, идёт завершение работы {os}…",
       "shutdown.key": "нажмите любую клавишу, чтобы включить снова", "shutdown.touch": "коснитесь экрана, чтобы включить снова",
       "app.mail": "Сообщение", "mail.to": "Кому:", "mail.text": "Текст сообщения", "mail.placeholder": "Привет, Саша!",
-      "mail.hint": "Кириллица уйдёт латиницей. На всех — 10 сообщений в час.",
+      "mail.hint": "Кириллица уйдёт латиницей. На всех — 20 сообщений в час.",
       "mail.send": "Отправить", "mail.sentTitle": "Отправленные", "mail.empty": "Здесь пока пусто.",
       "mail.retry": "Повторить", "mail.delete": "Удалить", "mail.failed": "не отправлено",
       "mail.dialTitle": "Соединение с karpov.cloud", "mail.dial1": "Набор номера…", "mail.dial2": "Связь на 56 000 бит/с…",
       "mail.dial3": "Проверка имени и пароля…", "mail.dial4": "Передача сообщения…",
       "mail.ok": "Доставлено:", "mail.limit": "Лимит на час исчерпан. Следующее сообщение пройдёт через {m} мин.",
       "mail.noCarrier": "Нет связи с сервером.", "mail.error": "Сервер не принял сообщение.",
-      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 10 сообщений в час", "mail.count": "Сообщений: {n}",
+      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 20 сообщений в час", "mail.count": "Сообщений: {n}",
     },
     en: {
       desktop: "Desktop",
@@ -102,6 +107,11 @@
       "cmd.whoami": "who's here", "cmd.github": "open the GitHub profile", "cmd.neofetch": "system info",
       "cmd.date": "current date", "cmd.echo": "print text", "cmd.history": "command history",
       "cmd.clear": "clear the screen", "cmd.lang": "interface language:  lang en | lang ru", "cmd.exit": "close the terminal",
+      "cmd.msg": "message me:  msg zero <text>  (up to 200 characters)",
+      "msg.usage": "usage: msg zero &lt;text&gt;   e.g. <span class=\"c-hi\">msg zero Hello, Sasha!</span>",
+      "msg.usage2": "up to {max} characters, Cyrillic is sent as Latin letters, 20 messages an hour for everyone. Window: <span class=\"c-hi\">open mail</span>",
+      "msg.to": "msg: no such recipient '{x}'. There is only zero", "msg.long": "msg: too long — {n}/{max} characters",
+      "msg.left": "left this hour: {n}", "msg.saved": "not sent — saved in the Message window, you can retry there: open mail",
       "err.ls": "ls: cannot access '{x}': No such file or directory",
       "err.openUsage": "usage: open &lt;name&gt;", "err.openNotFound": "open: '{x}' not found. Try ls",
       "err.catUsage": "usage: cat &lt;file&gt;",
@@ -118,14 +128,14 @@
       "shutdown.wait": "Please wait while {os} is shutting down…",
       "shutdown.key": "press any key to power on again", "shutdown.touch": "tap the screen to power on again",
       "app.mail": "Message", "mail.to": "To:", "mail.text": "Message text", "mail.placeholder": "Hello, Sasha!",
-      "mail.hint": "Cyrillic is sent as Latin letters. 10 messages an hour for everyone.",
+      "mail.hint": "Cyrillic is sent as Latin letters. 20 messages an hour for everyone.",
       "mail.send": "Send", "mail.sentTitle": "Sent items", "mail.empty": "Nothing here yet.",
       "mail.retry": "Retry", "mail.delete": "Delete", "mail.failed": "not sent",
       "mail.dialTitle": "Connecting to karpov.cloud", "mail.dial1": "Dialing…", "mail.dial2": "Connected at 56,000 bps…",
       "mail.dial3": "Verifying user name and password…", "mail.dial4": "Sending message…",
       "mail.ok": "Delivered:", "mail.limit": "The hourly limit is used up. The next message goes through in {m} min.",
       "mail.noCarrier": "Could not reach the server.", "mail.error": "The server refused the message.",
-      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 10 messages an hour", "mail.count": "{n} message(s)",
+      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 20 messages an hour", "mail.count": "{n} message(s)",
     },
   };
   const t = (key, vars = {}) =>
@@ -532,13 +542,47 @@
   const MAIL_MAX = 200;
   const HTTP = { 0: "NO CARRIER", 201: "Created", 400: "Bad Request", 413: "Payload Too Large", 429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable" };
   const httpLine = (code) => (code ? `${code} ${HTTP[code] || ""}`.trim() : HTTP[0]);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // Общий список отправленных для окна и для команды msg в терминале
+  const mail = {
+    sent: store.get("mail.sent", []),
+    left: null,        // сколько ещё можно в этом часе, из последнего ответа
+    onChange: null,    // окно «Сообщение» перерисовывается, если открыто
+    save() { store.set("mail.sent", this.sent.slice(0, 50)); this.onChange?.(); },
+    async post(msg) {
+      try {
+        const r = await fetch(MAIL_URL, { method: "POST", body: msg }); // text/plain — без preflight
+        const raw = await r.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch { /* 400/413 — просто текст */ }
+        return { code: r.status, data, raw };
+      } catch { return { code: 0 }; }
+    },
+    // новое сообщение — наверх списка, повтор обновляет старую запись
+    record(res, msg, retry) {
+      const e = retry || { id: Date.now(), text: msg };
+      e.ts = Date.now(); e.code = res.code;
+      e.sent = res.code === 201 ? res.data?.text ?? msg : null;
+      e.noteId = res.data?.id ?? null;
+      if (res.data && "left" in res.data) this.left = res.data.left;
+      if (res.code === 429) this.left = 0;
+      if (!retry) this.sent.unshift(e);
+      this.save();
+      return e;
+    },
+    remove(e) { this.sent = this.sent.filter((x) => x !== e); this.save(); },
+    // текст результата для человека (окно и терминал)
+    explain(res, msg) {
+      return res.code === 201 ? `${t("mail.ok")} ${res.data?.text ?? msg}`
+        : res.code === 429 ? t("mail.limit", { m: Math.max(1, Math.ceil((res.data?.retry_after || 60) / 60)) })
+        : res.code === 0 ? t("mail.noCarrier")
+        : `${t("mail.error")}${res.raw && !res.data ? ` (${res.raw.trim().slice(0, 80)})` : ""}`;
+    },
+  };
 
   function buildMail(win) {
-    let sent = store.get("mail.sent", []);
-    const save = () => store.set("mail.sent", sent.slice(0, 50));
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
     const text = h("textarea", { class: "mail__text bevel-in", maxlength: MAIL_MAX, rows: 4, placeholder: t("mail.placeholder"), "aria-label": t("mail.text") });
     const count = h("span", { class: "mail__count" });
     const sendBtn = h("button", { class: "btn btn--primary", onclick: () => send() }, t("mail.send"));
@@ -573,26 +617,16 @@
           dStatus, h("div", { class: "dial__bar bevel-in" }, dBar), dResult)));
     win.el.append(dial);
 
-    async function post(msg) {
-      try {
-        const r = await fetch(MAIL_URL, { method: "POST", body: msg }); // text/plain — без preflight
-        const raw = await r.text();
-        let data = null;
-        try { data = JSON.parse(raw); } catch { /* 400/413 — просто текст */ }
-        return { code: r.status, data, raw };
-      } catch { return { code: 0 }; }
-    }
-
     async function dialUp(msg) {
       dial.hidden = false; dial.classList.remove("is-done", "is-ok", "is-fail");
       dResult.hidden = true; dStatus.hidden = false;
       dBar.style.width = "0%";
-      const req = post(msg);
+      const req = mail.post(msg);
       const steps = ["mail.dial1", "mail.dial2", "mail.dial3", "mail.dial4"];
       for (let i = 0; i < steps.length; i++) {
         dStatus.textContent = t(steps[i]);
         dBar.style.width = `${(i + 1) * 22}%`;
-        await wait(reduced ? 120 : 650);
+        await wait(reducedMotion ? 120 : 650);
       }
       const res = await req;
       dBar.style.width = "100%";
@@ -600,10 +634,7 @@
       dial.classList.add("is-done", ok ? "is-ok" : "is-fail");
       dStatus.hidden = true; dResult.hidden = false;
       dCode.textContent = httpLine(res.code);
-      dMsg.textContent = ok ? `${t("mail.ok")} ${res.data?.text ?? msg}`
-        : res.code === 429 ? t("mail.limit", { m: Math.max(1, Math.ceil((res.data?.retry_after || 60) / 60)) })
-        : res.code === 0 ? t("mail.noCarrier")
-        : `${t("mail.error")}${res.raw && !res.data ? ` (${res.raw.trim().slice(0, 80)})` : ""}`;
+      dMsg.textContent = mail.explain(res, msg);
       dOk.focus();
       return res;
     }
@@ -615,14 +646,8 @@
       if (!msg) { text.focus(); return; }
       busy = true; sendBtn.disabled = true;
       const res = await dialUp(msg);
-      const e = retry || { id: Date.now(), text: msg };
-      e.ts = Date.now(); e.code = res.code;
-      e.sent = res.code === 201 ? res.data?.text ?? msg : null;
-      e.noteId = res.data?.id ?? null;
-      if (res.data && "left" in res.data) leftLbl.textContent = t("mail.left", { n: res.data.left });
-      if (res.code === 429) leftLbl.textContent = t("mail.left", { n: 0 });
-      if (!retry) { sent.unshift(e); text.value = ""; updateCount(); }
-      save(); render();
+      mail.record(res, msg, retry);
+      if (!retry) { text.value = ""; updateCount(); }
       busy = false; sendBtn.disabled = false;
     }
 
@@ -636,12 +661,14 @@
         h("div", { class: "mail__body" }, ok ? e.sent : e.text),
         h("div", { class: "mail__acts" },
           ok ? null : h("button", { class: "btn", onclick: () => send(e) }, t("mail.retry")),
-          h("button", { class: "btn", onclick: () => { sent = sent.filter((x) => x !== e); save(); render(); } }, t("mail.delete"))));
+          h("button", { class: "btn", onclick: () => mail.remove(e) }, t("mail.delete"))));
     }
     function render() {
-      list.replaceChildren(...(sent.length ? sent.map(row) : [h("li", { class: "mail__empty" }, t("mail.empty"))]));
-      countLbl.textContent = t("mail.count", { n: sent.length });
+      list.replaceChildren(...(mail.sent.length ? mail.sent.map(row) : [h("li", { class: "mail__empty" }, t("mail.empty"))]));
+      countLbl.textContent = t("mail.count", { n: mail.sent.length });
+      leftLbl.textContent = mail.left == null ? t("mail.limitInfo") : t("mail.left", { n: mail.left });
     }
+    mail.onChange = render; // msg в терминале тоже попадает в этот список
     updateCount(); render();
 
     return { body, status: h("div", { class: "statusbar" }, countLbl, leftLbl), onFocus: () => { if (!mqCoarse.matches && dial.hidden) text.focus({ preventScroll: true }); } };
@@ -772,6 +799,29 @@
         print(`<span class="c-dim">${t("lang.switching")}</span>`);
         setTimeout(() => setLang(next), 300);
       } },
+      msg: { d: t("cmd.msg"), async run(args) {
+        const [to, ...words] = args;
+        const msg = words.join(" ");
+        const usage = () => { print(t("msg.usage")); print(`<span class="c-dim">${t("msg.usage2", { max: MAIL_MAX })}</span>`); };
+        if (!to) return usage();
+        if (!["zero", "zero@karpov.cloud"].includes(to.toLowerCase())) return print(t("msg.to", { x: esc(to) }), "c-err");
+        if (!msg) return usage();
+        if (msg.length > MAIL_MAX) return print(t("msg.long", { n: msg.length, max: MAIL_MAX }), "c-err");
+        row.hidden = true;
+        const req = mail.post(msg);
+        // модем по-старому: сброс, набор, соединение
+        for (const l of ["ATZ", "OK", "ATDT zero@karpov.cloud", "CONNECT 56000"]) {
+          print(`<span class="c-dim">${esc(l)}</span>`);
+          await wait(reducedMotion ? 0 : 380);
+        }
+        const res = await req;
+        mail.record(res, msg);
+        const ok = res.code === 201;
+        print(`<span class="${ok ? "c-ok" : "c-err"}">${esc(httpLine(res.code))}</span>${ok && res.data?.id ? `  <span class="c-dim">#${res.data.id}</span>` : ""}  ${esc(mail.explain(res, msg))}`);
+        if (ok && res.data && "left" in res.data) print(`<span class="c-dim">${t("msg.left", { n: res.data.left })}</span>`);
+        if (!ok) print(`<span class="c-dim">${t("msg.saved")}</span>`);
+        row.hidden = false; focus();
+      } },
       exit: { d: t("cmd.exit"), run() { setTimeout(() => closeWin("terminal"), 150); } },
       pwd: { hidden: true, run() { print(`/home/${esc(OS.user)}`); } },
       cd: { hidden: true, run(args) {
@@ -801,7 +851,8 @@
       const v = input.value;
       const parts = v.split(/\s+/);
       const last = parts[parts.length - 1];
-      const pool = parts.length === 1 ? Object.keys(COMMANDS).filter((k) => !COMMANDS[k].hidden) : names();
+      const pool = parts.length === 1 ? Object.keys(COMMANDS).filter((k) => !COMMANDS[k].hidden)
+        : parts.length === 2 && parts[0] === "msg" ? ["zero"] : names();
       const hits = pool.filter((x) => x.startsWith(last));
       if (hits.length === 1) { parts[parts.length - 1] = hits[0] + (parts.length === 1 ? " " : ""); input.value = parts.join(" "); }
       else if (hits.length > 1) { print(`${promptHTML}${esc(v)}`); print(hits.map(esc).join("   ")); }
