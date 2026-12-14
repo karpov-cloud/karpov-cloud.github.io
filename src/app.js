@@ -550,7 +550,7 @@
     text.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
 
     const body = h("div", { class: "mail" },
-      h("div", { class: "mail__to" }, h("b", {}, t("mail.to")), h("span", { class: "bevel-in" }, "message@karpov.cloud")),
+      h("div", { class: "mail__to" }, h("b", {}, t("mail.to")), h("span", { class: "bevel-in" }, "zero@karpov.cloud")),
       text,
       h("div", { class: "mail__row" }, h("small", {}, t("mail.hint")), count, sendBtn),
       h("div", { class: "mail__head" }, h("img", { src: icon("pager"), alt: "" }), t("mail.sentTitle")),
