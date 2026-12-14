@@ -51,7 +51,7 @@
       "win.min": "Свернуть", "win.max": "Развернуть", "win.close": "Закрыть",
       "readme.pos": "Стр 1, стлб 1", "explorer.count": "Объектов: {n}",
       "kind.web": "веб-приложение", "kind.telegram": "telegram-бот", "kind.infra": "инфраструктура", "kind.site": "сайт",
-      "kind.macos": "приложение macOS", "kind.cli": "консольная утилита", "kind.kubectl": "плагин kubectl", "kind.chrome": "расширение Chrome",
+      "kind.macos": "приложение macOS", "kind.cli": "консольная утилита", "kind.kubectl": "плагин kubectl", "kind.chrome": "расширение Chrome", "kind.browser": "расширение браузера",
       "proj.open": "Открыть", "proj.openBot": "Открыть бота", "proj.active": "● работает", "proj.wip": "◌ в разработке",
       "term.input": "Команда", "term.folder": "папка, {n} шт. — ls {id}", "term.folderLong": "[папка] ls {id}",
       "term.launching": "запускаю {x}…", "term.uptime": "{m} мин {s} с",
@@ -83,7 +83,7 @@
       "win.min": "Minimize", "win.max": "Maximize", "win.close": "Close",
       "readme.pos": "Ln 1, Col 1", "explorer.count": "{n} object(s)",
       "kind.web": "web app", "kind.telegram": "Telegram bot", "kind.infra": "infrastructure", "kind.site": "website",
-      "kind.macos": "macOS app", "kind.cli": "CLI tool", "kind.kubectl": "kubectl plugin", "kind.chrome": "Chrome extension",
+      "kind.macos": "macOS app", "kind.cli": "CLI tool", "kind.kubectl": "kubectl plugin", "kind.chrome": "Chrome extension", "kind.browser": "browser extension",
       "proj.open": "Open", "proj.openBot": "Open bot", "proj.active": "● running", "proj.wip": "◌ in progress",
       "term.input": "Command", "term.folder": "folder, {n} items — ls {id}", "term.folderLong": "[folder] ls {id}",
       "term.launching": "launching {x}…", "term.uptime": "{m} min {s} s",
@@ -228,6 +228,12 @@
       "................", "................", "................", "................",
       "..####..........", ".#yyyy#.........", "#yy##yy#........", "#y#..#y########.",
       "#y#..#yyyyyyyyy#", "#yy##yy####y#y#.", ".#yyyy#....#.#..", "..####..........",
+    ],
+    bookmark: [
+      "................", ".##############.", ".#bbbbbbbbbbbb#.", ".#byybbbbrrrbb#.",
+      ".#byybbbbrrrbb#.", ".#bbbbbbbrrrbb#.", ".#bwwbbbbrrrbb#.", ".#bwwbbbbrbrbb#.",
+      ".#bbbbbbbbbbbb#.", ".#bbbbbbbbbbbb#.", ".##############.", "......#gg#......",
+      "....########....", "....#gggggg#....", "....########....",
     ],
     puzzle: [
       "................", "................", ".....####.......", ".....#ll#.......",
@@ -486,7 +492,8 @@
       h("p", { class: "app__desc bevel-in" }, p.description),
       h("ul", { class: "app__chips" }, p.stack.map((s) => h("li", { class: "bevel-out" }, s))),
       h("div", { class: "app__actions" },
-        linkBtn("GitHub", p.repo),
+        p.repo || !p.links.length ? linkBtn("GitHub", p.repo) : null,
+        p.links.map((l) => linkBtn(l.title, l.url)),
         linkBtn(p.url_label || t(p.kind === "telegram" ? "proj.openBot" : "proj.open"), p.url, true)),
     );
     const st = t(p.status === "active" ? "proj.active" : "proj.wip");
@@ -546,6 +553,7 @@
       print(`  <span class="c-dim">stack:</span> ${esc(p.stack.join(", "))}`);
       print(`  <span class="c-dim">site: </span> ${p.url ? a(p.url) : '<span class="c-dim">—</span>'}`);
       print(`  <span class="c-dim">repo: </span> ${p.repo ? a(p.repo) : '<span class="c-dim">(private)</span>'}`);
+      for (const l of p.links) print(`  <span class="c-dim">${esc(l.title)}:</span> ${a(l.url)}`);
     };
 
     const COMMANDS = {

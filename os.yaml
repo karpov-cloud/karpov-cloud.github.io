@@ -139,15 +139,16 @@ sheep:
     - Fluffing
 
 # Проекты.
-#   icon:   terminal apple bot server cloud folder doc link shield news flame spark key puzzle stop
+#   icon:   terminal apple bot server cloud folder doc link shield news flame spark key puzzle stop bookmark
 #           (пиксельные иконки из src/app.js)
-#   kind:   ключ — переводится сам: web telegram infra site macos cli kubectl chrome;
+#   kind:   ключ — переводится сам: web telegram infra site macos cli kubectl chrome browser;
 #           или любой текст (строкой или парой en/ru)
 #   status: active | wip
 #   folder: id папки из folders; без него — в корне ~/projects и на рабочем столе через "*"
 #   url / repo: можно не указывать — кнопка станет неактивной; в ls показывается repo, иначе url.
 #               url тоже можно парой en/ru (разные версии сайта)
 #   url_label: подпись главной кнопки (по умолчанию «Открыть» / Open)
+#   links:  дополнительные кнопки — список {title, url} (Firefox Add-ons, Demo и т.п.); url тоже можно парой en/ru
 #   stack: список; отдельный пункт можно сделать парой en/ru
 #   Текст с двоеточием (": ") бери в кавычки, иначе YAML не разберёт.
 projects:
@@ -237,6 +238,25 @@ projects:
       ru: Как kubectl get secret, только сразу показывает расшифрованные значения вместо base64.
     stack: [Shell, kubectl, Homebrew]
     repo: https://github.com/karpulix/kubectl-secret_d
+    status: active
+
+  - id: bookmarkos
+    title: BookmarkOS
+    folder: plugins
+    icon: bookmark
+    kind: browser
+    description:
+      en: "Turns the new tab into a retro desktop: pixel-art shortcuts made from site icons or emoji, a terminal and grazing sheep."
+      ru: "Превращает новую вкладку в ретро-рабочий стол: пиксельные ярлыки из иконок сайтов или эмодзи, терминал и пасущиеся овцы."
+    stack: [JavaScript, Chrome, Firefox]
+    url: https://chromewebstore.google.com/detail/ljobpnmnihdnhegbmfecfcnpmjlkbcoe
+    url_label: Chrome Web Store
+    links:
+      - title: Firefox Add-ons
+        url: https://addons.mozilla.org/firefox/addon/bookmarkos-retro-new-tab/
+      - title: Demo
+        url: https://www.youtube.com/watch?v=8pBEbAmom8Y
+    repo: https://github.com/karpov-cloud/retro-homepage-chrome-ext
     status: active
 
   - id: mattermost-highlighter

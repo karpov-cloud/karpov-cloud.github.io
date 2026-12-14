@@ -150,6 +150,15 @@ def load_config(path, lang, missing):
         for key, val in (("url", url), ("repo", repo)):
             if val and not re.match(r"https?://", str(val)):
                 errors.append(f"{where}.{key}: ожидается http(s)-ссылка")
+        extra = []
+        for j, link in enumerate(p.get("links") or []):
+            lurl = loc(link.get("url"), f"{where}.links[{j}].url") if isinstance(link, dict) else None
+            if not isinstance(link, dict) or not link.get("title") or not lurl:
+                errors.append(f"{where}.links[{j}]: нужны title и url")
+                continue
+            if not re.match(r"https?://", str(lurl)):
+                errors.append(f"{where}.links[{j}].url: ожидается http(s)-ссылка")
+            extra.append({"title": text(link["title"], f"{where}.links[{j}].title"), "url": str(lurl)})
         data["projects"].append({
             "id": pid,
             "title": text(p.get("title"), f"{where}.title", pid),
@@ -162,6 +171,7 @@ def load_config(path, lang, missing):
             "status": str(p.get("status", "active")),
             "folder": str(folder) if folder is not None else None,
             "url_label": text(p["url_label"], f"{where}.url_label") if p.get("url_label") else None,
+            "links": extra,
         })
 
     for key in data["desktop"]:
