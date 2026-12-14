@@ -75,15 +75,15 @@
       "tray.crt": "CRT-эффект", "tray.lang": "Язык: русский. Switch to English",
       "shutdown.wait": "Подождите, идёт завершение работы {os}…",
       "shutdown.key": "нажмите любую клавишу, чтобы включить снова", "shutdown.touch": "коснитесь экрана, чтобы включить снова",
-      "app.mail": "Письмо Флипперу", "mail.to": "Кому:", "mail.text": "Текст письма", "mail.placeholder": "Привет, Флиппер!",
-      "mail.hint": "Flipper читает только латиницу: кириллицу сервер переведёт сам. На всех — 10 писем в час.",
+      "app.mail": "Сообщение", "mail.to": "Кому:", "mail.text": "Текст сообщения", "mail.placeholder": "Привет, Саша!",
+      "mail.hint": "Кириллица уйдёт латиницей. На всех — 10 сообщений в час.",
       "mail.send": "Отправить", "mail.sentTitle": "Отправленные", "mail.empty": "Здесь пока пусто.",
       "mail.retry": "Повторить", "mail.delete": "Удалить", "mail.failed": "не отправлено",
-      "mail.dialTitle": "Соединение с noti5s", "mail.dial1": "Набор номера…", "mail.dial2": "Связь на 56 000 бит/с…",
-      "mail.dial3": "Проверка имени и пароля…", "mail.dial4": "Передача письма…",
-      "mail.ok": "Доставлено. Flipper покажет:", "mail.limit": "Лимит на час исчерпан. Следующее письмо пройдёт через {m} мин.",
-      "mail.noCarrier": "Нет связи с сервером.", "mail.error": "Сервер не принял письмо.",
-      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 10 писем в час", "mail.count": "Писем: {n}",
+      "mail.dialTitle": "Соединение с karpov.cloud", "mail.dial1": "Набор номера…", "mail.dial2": "Связь на 56 000 бит/с…",
+      "mail.dial3": "Проверка имени и пароля…", "mail.dial4": "Передача сообщения…",
+      "mail.ok": "Доставлено:", "mail.limit": "Лимит на час исчерпан. Следующее сообщение пройдёт через {m} мин.",
+      "mail.noCarrier": "Нет связи с сервером.", "mail.error": "Сервер не принял сообщение.",
+      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 10 сообщений в час", "mail.count": "Сообщений: {n}",
     },
     en: {
       desktop: "Desktop",
@@ -117,15 +117,15 @@
       "tray.crt": "CRT effect", "tray.lang": "Language: English. Переключить на русский",
       "shutdown.wait": "Please wait while {os} is shutting down…",
       "shutdown.key": "press any key to power on again", "shutdown.touch": "tap the screen to power on again",
-      "app.mail": "Flipper Mail", "mail.to": "To:", "mail.text": "Message", "mail.placeholder": "Hello, Flipper!",
-      "mail.hint": "Flipper only reads Latin letters: the server transliterates the rest. 10 letters an hour for everyone.",
+      "app.mail": "Message", "mail.to": "To:", "mail.text": "Message text", "mail.placeholder": "Hello, Sasha!",
+      "mail.hint": "Cyrillic is sent as Latin letters. 10 messages an hour for everyone.",
       "mail.send": "Send", "mail.sentTitle": "Sent items", "mail.empty": "Nothing here yet.",
       "mail.retry": "Retry", "mail.delete": "Delete", "mail.failed": "not sent",
-      "mail.dialTitle": "Connecting to noti5s", "mail.dial1": "Dialing…", "mail.dial2": "Connected at 56,000 bps…",
+      "mail.dialTitle": "Connecting to karpov.cloud", "mail.dial1": "Dialing…", "mail.dial2": "Connected at 56,000 bps…",
       "mail.dial3": "Verifying user name and password…", "mail.dial4": "Sending message…",
-      "mail.ok": "Delivered. Flipper will show:", "mail.limit": "The hourly limit is used up. The next letter goes through in {m} min.",
-      "mail.noCarrier": "Could not reach the server.", "mail.error": "The server refused the letter.",
-      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 10 letters an hour", "mail.count": "{n} letter(s)",
+      "mail.ok": "Delivered:", "mail.limit": "The hourly limit is used up. The next message goes through in {m} min.",
+      "mail.noCarrier": "Could not reach the server.", "mail.error": "The server refused the message.",
+      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 10 messages an hour", "mail.count": "{n} message(s)",
     },
   };
   const t = (key, vars = {}) =>
@@ -270,12 +270,12 @@
       ".....#wwww#.....", "..####wwwww###..", ".#wwwwwwwwwwww#.", "#wwwwwwwwwwwwww#",
       "#wwwwwwwwwwwwww#", "#swwwwwwwwwwwws#", ".#ssssssssssss#.", "..############..",
     ],
-    // конверт с «линиями скорости» — ярлык почты
-    mail: [
-      "................", "................", "................", "...#############",
-      "...##wwwwwwwww##", "...#w#wwwwwww#w#", "yy.#ww#wwwww#ww#", "...#www#www#www#",
-      ".yy#wwww###wwww#", "...#wwwwwwwwwww#", "yy.#wwwwwwwwwww#", "...#sssssssssss#",
-      "...#############",
+    // пейджер: корпус, зелёный экран с «текстом», кнопки, красный огонёк
+    pager: [
+      "................", "................", "................", ".##############.",
+      ".#dddddddddddd#.", ".#d#########dd#.", ".#d#GlGGlGl#rd#.", ".#d#lllllll#dd#.",
+      ".#d#GGlGGGl#dd#.", ".#d#########dd#.", ".#dddddddddddd#.", ".#dggdggdggddd#.",
+      ".#dddddddddddd#.", ".##############.",
     ],
     power: [
       "................", "......####......", "....##rrrr##....", "...#rr#..#rr#...",
@@ -318,7 +318,7 @@
     terminal: { title: `${OS.user}@${OS.host}: ~`, icon: "terminal", w: 660, h: 430, build: buildTerminal },
     projects: { title: t("app.projects"), icon: "folder", w: 500, h: 320, build: () => buildExplorer(null), menu: ["menu.file", "menu.edit", "menu.view", "menu.help"].map((k) => t(k)) },
     readme: { title: t("app.notepad"), icon: "doc", w: 460, h: 400, build: buildReadme, menu: ["menu.file", "menu.edit", "menu.search", "menu.help"].map((k) => t(k)) },
-    mail: { title: t("app.mail"), icon: "mail", w: 480, h: 500, build: buildMail, menu: ["menu.file", "menu.edit", "menu.view", "menu.help"].map((k) => t(k)) },
+    mail: { title: t("app.mail"), icon: "pager", w: 480, h: 500, build: buildMail, menu: ["menu.file", "menu.edit", "menu.view", "menu.help"].map((k) => t(k)) },
   };
   for (const p of D.projects) {
     APPS[p.id] = { title: p.title, icon: p.icon, w: 400, h: 360, build: (win) => buildProject(win, p), project: p };
@@ -526,8 +526,8 @@
     return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, st), h("span", { class: "bevel-in", title: p.url || null }, p.url ? short(p.url).split("/")[0] : "—")) };
   }
 
-  /* ================= mail → Flipper (noti5s) ================= */
-  // Письмо уходит на публичный метод noti5s. Отправленные (и неотправленные) живут в localStorage.
+  /* ================= message (публичный метод noti5s) ================= */
+  // Сообщение уходит на публичный метод noti5s. Отправленные (и неотправленные) живут в localStorage.
   const MAIL_URL = "https://noti5s.karpov.cloud/v1/public";
   const MAIL_MAX = 200;
   const HTTP = { 0: "NO CARRIER", 201: "Created", 400: "Bad Request", 413: "Payload Too Large", 429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable" };
@@ -550,10 +550,10 @@
     text.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
 
     const body = h("div", { class: "mail" },
-      h("div", { class: "mail__to" }, h("b", {}, t("mail.to")), h("span", { class: "bevel-in" }, "Flipper Zero <noti5s.karpov.cloud>")),
+      h("div", { class: "mail__to" }, h("b", {}, t("mail.to")), h("span", { class: "bevel-in" }, "message@karpov.cloud")),
       text,
       h("div", { class: "mail__row" }, h("small", {}, t("mail.hint")), count, sendBtn),
-      h("div", { class: "mail__head" }, h("img", { src: icon("mail"), alt: "" }), t("mail.sentTitle")),
+      h("div", { class: "mail__head" }, h("img", { src: icon("pager"), alt: "" }), t("mail.sentTitle")),
       list,
     );
 
@@ -845,7 +845,7 @@
       item(t("app.terminal"), "terminal", () => openApp("terminal")),
       D.desktop.includes("projects") ? item(t("app.projects"), "folder", () => openApp("projects")) : null,
       D.folders.map((f) => item(f.title, f.icon, () => openApp(f.id))),
-      item(t("app.mail"), "mail", () => openApp("mail")),
+      item(t("app.mail"), "pager", () => openApp("mail")),
       item("readme.txt", "doc", () => openApp("readme")),
       h("li", {}, h("hr")),
       D.links.length ? h("li", {}, h("hr")) : null,
