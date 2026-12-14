@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 CONFIG = ROOT / "os.yaml"
 STATIC = ["style.css", "app.js"]
-SYSTEM_APPS = {"terminal", "projects", "readme"}
+SYSTEM_APPS = {"terminal", "projects", "readme", "mail"}
 
 
 class ConfigError(Exception):

@@ -75,6 +75,15 @@
       "tray.crt": "CRT-эффект", "tray.lang": "Язык: русский. Switch to English",
       "shutdown.wait": "Подождите, идёт завершение работы {os}…",
       "shutdown.key": "нажмите любую клавишу, чтобы включить снова", "shutdown.touch": "коснитесь экрана, чтобы включить снова",
+      "app.mail": "Письмо Флипперу", "mail.to": "Кому:", "mail.text": "Текст письма", "mail.placeholder": "Привет, Флиппер!",
+      "mail.hint": "Flipper читает только латиницу: кириллицу сервер переведёт сам. На всех — 10 писем в час.",
+      "mail.send": "Отправить", "mail.sentTitle": "Отправленные", "mail.empty": "Здесь пока пусто.",
+      "mail.retry": "Повторить", "mail.delete": "Удалить", "mail.failed": "не отправлено",
+      "mail.dialTitle": "Соединение с noti5s", "mail.dial1": "Набор номера…", "mail.dial2": "Связь на 56 000 бит/с…",
+      "mail.dial3": "Проверка имени и пароля…", "mail.dial4": "Передача письма…",
+      "mail.ok": "Доставлено. Flipper покажет:", "mail.limit": "Лимит на час исчерпан. Следующее письмо пройдёт через {m} мин.",
+      "mail.noCarrier": "Нет связи с сервером.", "mail.error": "Сервер не принял письмо.",
+      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 10 писем в час", "mail.count": "Писем: {n}",
     },
     en: {
       desktop: "Desktop",
@@ -108,6 +117,15 @@
       "tray.crt": "CRT effect", "tray.lang": "Language: English. Переключить на русский",
       "shutdown.wait": "Please wait while {os} is shutting down…",
       "shutdown.key": "press any key to power on again", "shutdown.touch": "tap the screen to power on again",
+      "app.mail": "Flipper Mail", "mail.to": "To:", "mail.text": "Message", "mail.placeholder": "Hello, Flipper!",
+      "mail.hint": "Flipper only reads Latin letters: the server transliterates the rest. 10 letters an hour for everyone.",
+      "mail.send": "Send", "mail.sentTitle": "Sent items", "mail.empty": "Nothing here yet.",
+      "mail.retry": "Retry", "mail.delete": "Delete", "mail.failed": "not sent",
+      "mail.dialTitle": "Connecting to noti5s", "mail.dial1": "Dialing…", "mail.dial2": "Connected at 56,000 bps…",
+      "mail.dial3": "Verifying user name and password…", "mail.dial4": "Sending message…",
+      "mail.ok": "Delivered. Flipper will show:", "mail.limit": "The hourly limit is used up. The next letter goes through in {m} min.",
+      "mail.noCarrier": "Could not reach the server.", "mail.error": "The server refused the letter.",
+      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 10 letters an hour", "mail.count": "{n} letter(s)",
     },
   };
   const t = (key, vars = {}) =>
@@ -252,6 +270,13 @@
       ".....#wwww#.....", "..####wwwww###..", ".#wwwwwwwwwwww#.", "#wwwwwwwwwwwwww#",
       "#wwwwwwwwwwwwww#", "#swwwwwwwwwwwws#", ".#ssssssssssss#.", "..############..",
     ],
+    // конверт с «линиями скорости» — ярлык почты
+    mail: [
+      "................", "................", "................", "...#############",
+      "...##wwwwwwwww##", "...#w#wwwwwww#w#", "yy.#ww#wwwww#ww#", "...#www#www#www#",
+      ".yy#wwww###wwww#", "...#wwwwwwwwwww#", "yy.#wwwwwwwwwww#", "...#sssssssssss#",
+      "...#############",
+    ],
     power: [
       "................", "......####......", "....##rrrr##....", "...#rr#..#rr#...",
       "..#rr#.##.#rr#..", "..#r#..rr..#r#..", ".#rr#..rr..#rr#.", ".#rr...rr...rr#.",
@@ -293,6 +318,7 @@
     terminal: { title: `${OS.user}@${OS.host}: ~`, icon: "terminal", w: 660, h: 430, build: buildTerminal },
     projects: { title: t("app.projects"), icon: "folder", w: 500, h: 320, build: () => buildExplorer(null), menu: ["menu.file", "menu.edit", "menu.view", "menu.help"].map((k) => t(k)) },
     readme: { title: t("app.notepad"), icon: "doc", w: 460, h: 400, build: buildReadme, menu: ["menu.file", "menu.edit", "menu.search", "menu.help"].map((k) => t(k)) },
+    mail: { title: t("app.mail"), icon: "mail", w: 480, h: 500, build: buildMail, menu: ["menu.file", "menu.edit", "menu.view", "menu.help"].map((k) => t(k)) },
   };
   for (const p of D.projects) {
     APPS[p.id] = { title: p.title, icon: p.icon, w: 400, h: 360, build: (win) => buildProject(win, p), project: p };
@@ -446,7 +472,7 @@
 
   function renderDesktop() {
     const list = $("#icons");
-    const SYSTEM = { terminal: t("app.terminal"), projects: t("app.projects"), readme: "readme.txt" };
+    const SYSTEM = { terminal: t("app.terminal"), projects: t("app.projects"), readme: "readme.txt", mail: t("app.mail") };
     const projectItem = (p) => ({ label: p.title, img: p.icon, onOpen: () => openApp(p.id) });
     const items = (D.desktop || ["terminal", "projects", "*", "readme"]).flatMap((key) => {
       if (key === "*") return inFolder(null).map(projectItem);
@@ -498,6 +524,127 @@
     );
     const st = t(p.status === "active" ? "proj.active" : "proj.wip");
     return { body, status: h("div", { class: "statusbar" }, h("span", { class: "bevel-in" }, st), h("span", { class: "bevel-in", title: p.url || null }, p.url ? short(p.url).split("/")[0] : "—")) };
+  }
+
+  /* ================= mail → Flipper (noti5s) ================= */
+  // Письмо уходит на публичный метод noti5s. Отправленные (и неотправленные) живут в localStorage.
+  const MAIL_URL = "https://noti5s.karpov.cloud/v1/public";
+  const MAIL_MAX = 200;
+  const HTTP = { 0: "NO CARRIER", 201: "Created", 400: "Bad Request", 413: "Payload Too Large", 429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable" };
+  const httpLine = (code) => (code ? `${code} ${HTTP[code] || ""}`.trim() : HTTP[0]);
+
+  function buildMail(win) {
+    let sent = store.get("mail.sent", []);
+    const save = () => store.set("mail.sent", sent.slice(0, 50));
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const text = h("textarea", { class: "mail__text bevel-in", maxlength: MAIL_MAX, rows: 4, placeholder: t("mail.placeholder"), "aria-label": t("mail.text") });
+    const count = h("span", { class: "mail__count" });
+    const sendBtn = h("button", { class: "btn btn--primary", onclick: () => send() }, t("mail.send"));
+    const list = h("ul", { class: "mail__list bevel-in" });
+    const leftLbl = h("span", { class: "bevel-in" }, t("mail.limitInfo"));
+    const countLbl = h("span", { class: "bevel-in" });
+    const updateCount = () => { count.textContent = `${text.value.length}/${MAIL_MAX}`; };
+    text.addEventListener("input", updateCount);
+    text.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+
+    const body = h("div", { class: "mail" },
+      h("div", { class: "mail__to" }, h("b", {}, t("mail.to")), h("span", { class: "bevel-in" }, "Flipper Zero <noti5s.karpov.cloud>")),
+      text,
+      h("div", { class: "mail__row" }, h("small", {}, t("mail.hint")), count, sendBtn),
+      h("div", { class: "mail__head" }, h("img", { src: icon("mail"), alt: "" }), t("mail.sentTitle")),
+      list,
+    );
+
+    // окошко дозвона: модем «набирает номер», пока идёт запрос
+    const dStatus = h("p", { class: "dial__status" });
+    const dBar = h("i");
+    const dCode = h("p", { class: "dial__code" });
+    const dMsg = h("p", { class: "dial__msg" });
+    const dOk = h("button", { class: "btn", onclick: () => { dial.hidden = true; text.focus(); } }, "OK");
+    const dResult = h("div", { class: "dial__result" }, dCode, dMsg, h("div", { class: "dial__btns" }, dOk));
+    const dDots = h("span", { class: "dial__dots" }, [1, 2, 3, 4, 5].map(() => h("i", {}, "■")));
+    const dial = h("div", { class: "mail__dial", hidden: true },
+      h("div", { class: "dial bevel-out", role: "alertdialog", "aria-label": t("mail.dialTitle") },
+        h("div", { class: "titlebar" }, h("img", { class: "titlebar__icon", src: icon("terminal"), alt: "" }), h("span", { class: "titlebar__title" }, t("mail.dialTitle"))),
+        h("div", { class: "dial__body" },
+          h("div", { class: "dial__pics" }, h("img", { src: icon("terminal"), alt: "" }), dDots, h("img", { src: icon("cloud"), alt: "" })),
+          dStatus, h("div", { class: "dial__bar bevel-in" }, dBar), dResult)));
+    win.el.append(dial);
+
+    async function post(msg) {
+      try {
+        const r = await fetch(MAIL_URL, { method: "POST", body: msg }); // text/plain — без preflight
+        const raw = await r.text();
+        let data = null;
+        try { data = JSON.parse(raw); } catch { /* 400/413 — просто текст */ }
+        return { code: r.status, data, raw };
+      } catch { return { code: 0 }; }
+    }
+
+    async function dialUp(msg) {
+      dial.hidden = false; dial.classList.remove("is-done", "is-ok", "is-fail");
+      dResult.hidden = true; dStatus.hidden = false;
+      dBar.style.width = "0%";
+      const req = post(msg);
+      const steps = ["mail.dial1", "mail.dial2", "mail.dial3", "mail.dial4"];
+      for (let i = 0; i < steps.length; i++) {
+        dStatus.textContent = t(steps[i]);
+        dBar.style.width = `${(i + 1) * 22}%`;
+        await wait(reduced ? 120 : 650);
+      }
+      const res = await req;
+      dBar.style.width = "100%";
+      const ok = res.code === 201;
+      dial.classList.add("is-done", ok ? "is-ok" : "is-fail");
+      dStatus.hidden = true; dResult.hidden = false;
+      dCode.textContent = httpLine(res.code);
+      dMsg.textContent = ok ? `${t("mail.ok")} ${res.data?.text ?? msg}`
+        : res.code === 429 ? t("mail.limit", { m: Math.max(1, Math.ceil((res.data?.retry_after || 60) / 60)) })
+        : res.code === 0 ? t("mail.noCarrier")
+        : `${t("mail.error")}${res.raw && !res.data ? ` (${res.raw.trim().slice(0, 80)})` : ""}`;
+      dOk.focus();
+      return res;
+    }
+
+    let busy = false;
+    async function send(retry) {
+      if (busy) return;
+      const msg = retry ? retry.text : text.value.trim();
+      if (!msg) { text.focus(); return; }
+      busy = true; sendBtn.disabled = true;
+      const res = await dialUp(msg);
+      const e = retry || { id: Date.now(), text: msg };
+      e.ts = Date.now(); e.code = res.code;
+      e.sent = res.code === 201 ? res.data?.text ?? msg : null;
+      e.noteId = res.data?.id ?? null;
+      if (res.data && "left" in res.data) leftLbl.textContent = t("mail.left", { n: res.data.left });
+      if (res.code === 429) leftLbl.textContent = t("mail.left", { n: 0 });
+      if (!retry) { sent.unshift(e); text.value = ""; updateCount(); }
+      save(); render();
+      busy = false; sendBtn.disabled = false;
+    }
+
+    function row(e) {
+      const ok = e.code === 201;
+      const when = new Date(e.ts).toLocaleString(LOCALE, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return h("li", { class: `mail__item${ok ? "" : " is-failed"}` },
+        h("div", { class: "mail__meta" },
+          h("span", {}, when),
+          h("span", { class: "mail__code" }, ok ? `${httpLine(201)} · #${e.noteId}` : `${httpLine(e.code)} · ${t("mail.failed")}`)),
+        h("div", { class: "mail__body" }, ok ? e.sent : e.text),
+        h("div", { class: "mail__acts" },
+          ok ? null : h("button", { class: "btn", onclick: () => send(e) }, t("mail.retry")),
+          h("button", { class: "btn", onclick: () => { sent = sent.filter((x) => x !== e); save(); render(); } }, t("mail.delete"))));
+    }
+    function render() {
+      list.replaceChildren(...(sent.length ? sent.map(row) : [h("li", { class: "mail__empty" }, t("mail.empty"))]));
+      countLbl.textContent = t("mail.count", { n: sent.length });
+    }
+    updateCount(); render();
+
+    return { body, status: h("div", { class: "statusbar" }, countLbl, leftLbl), onFocus: () => { if (!mqCoarse.matches && dial.hidden) text.focus({ preventScroll: true }); } };
   }
 
   /* ================= terminal ================= */
@@ -698,6 +845,7 @@
       item(t("app.terminal"), "terminal", () => openApp("terminal")),
       D.desktop.includes("projects") ? item(t("app.projects"), "folder", () => openApp("projects")) : null,
       D.folders.map((f) => item(f.title, f.icon, () => openApp(f.id))),
+      item(t("app.mail"), "mail", () => openApp("mail")),
       item("readme.txt", "doc", () => openApp("readme")),
       h("li", {}, h("hr")),
       D.links.length ? h("li", {}, h("hr")) : null,

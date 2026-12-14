@@ -37,9 +37,9 @@ os:
 github: https://github.com/karpulix
 
 # Порядок иконок на рабочем столе.
-# Системные: terminal, projects (папка со всеми проектами), readme. "*" — все проекты без папки по порядку.
+# Системные: terminal, projects (папка со всеми проектами), readme, mail (письмо на Flipper через noti5s). "*" — все проекты без папки по порядку.
 # Можно перечислять id папок и id проектов вручную.
-desktop: [terminal, "*", plugins, readme]
+desktop: [terminal, "*", plugins, mail, readme]
 
 # Папки. Проект попадает в папку через поле folder: <id папки>.
 # В терминале: ls plugins, open plugins.

@@ -250,6 +250,73 @@ a { color: inherit; }
 .app__actions .btn { text-decoration: none; display: inline-flex; align-items: center; min-width: 110px; justify-content: center; }
 .btn[aria-disabled="true"] { color: var(--face-sh); text-shadow: 1px 1px var(--face-hi); pointer-events: none; }
 
+/* ---------- mail → Flipper ---------- */
+.mail { display: flex; flex-direction: column; gap: 8px; padding: 10px; min-height: 100%; }
+.mail__to { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.mail__to span { flex: 1; padding: 3px 8px; background: var(--paper); color: var(--paper-ink); font-family: var(--mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail__text {
+  resize: none; border: 0; outline: 0; padding: 8px 10px; min-height: 86px;
+  background: var(--paper); color: var(--paper-ink); font: 15px/1.4 var(--mono); user-select: text;
+}
+.mail__row { display: flex; align-items: center; gap: 10px; }
+.mail__row small { flex: 1; font-size: 12px; color: var(--muted); line-height: 1.25; }
+.mail__count { font: 13px var(--mono); color: var(--muted); }
+.mail__head { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 600; }
+.mail__head img { width: 16px; height: 16px; image-rendering: pixelated; }
+.mail__list { list-style: none; margin: 0; padding: 4px; flex: 1; min-height: 90px; background: var(--paper); color: var(--paper-ink); }
+.mail__empty { padding: 8px; color: var(--muted); }
+.mail__item { padding: 6px 8px 8px; border-bottom: 1px dotted var(--face-sh); display: grid; gap: 3px; }
+.mail__item:last-child { border-bottom: 0; }
+.mail__meta { display: flex; justify-content: space-between; gap: 8px; font: 12px var(--mono); color: var(--muted); }
+.mail__code { color: #2f8a3e; font-weight: 600; }
+.mail__item.is-failed .mail__code { color: #c4382e; }
+.mail__item.is-failed .mail__body { color: var(--muted); }
+.mail__body { font: 14px/1.4 var(--mono); word-break: break-word; user-select: text; }
+.mail__acts { display: flex; justify-content: flex-end; gap: 6px; }
+.mail__acts .btn { min-height: 24px; padding: 2px 10px; font-size: 13px; }
+.btn:disabled { color: var(--face-sh); text-shadow: 1px 1px var(--face-hi); cursor: default; }
+
+/* окошко дозвона поверх окна почты (заголовок окна остаётся видимым и таскается) */
+.window > .titlebar { position: relative; z-index: 2; }
+.mail__dial {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; place-items: center; padding: 12px;
+  background: repeating-conic-gradient(rgba(0,0,0,.28) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+}
+.dial { width: min(340px, 100%); padding: 3px; animation: win-open .14s steps(4) both; }
+.dial .titlebar { background: linear-gradient(90deg, var(--title-a), var(--title-b)); color: #fff; cursor: default; }
+.dial__body { padding: 12px 12px 10px; display: grid; gap: 10px; }
+.dial__pics { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.dial__pics img { width: 40px; height: 40px; image-rendering: pixelated; }
+.dial__dots { display: flex; gap: 4px; font-size: 10px; }
+.dial__dots i { font-style: normal; opacity: .15; animation: dial-dot 1s steps(1) infinite; }
+.dial__dots i:nth-child(2) { animation-delay: .2s; }
+.dial__dots i:nth-child(3) { animation-delay: .4s; }
+.dial__dots i:nth-child(4) { animation-delay: .6s; }
+.dial__dots i:nth-child(5) { animation-delay: .8s; }
+@keyframes dial-dot { 0%, 19% { opacity: 1; } 20% { opacity: .15; } }
+.mail__dial.is-done .dial__dots i { animation: none; opacity: 1; }
+.mail__dial.is-ok .dial__dots { color: #2f8a3e; }
+.mail__dial.is-fail .dial__dots { color: #c4382e; }
+.dial__status { margin: 0; font-size: 14px; text-align: center; }
+.dial__bar { height: 18px; padding: 3px; background: var(--paper); }
+.dial__bar i {
+  display: block; height: 100%; width: 0;
+  background: repeating-linear-gradient(90deg, var(--title-a) 0 9px, transparent 9px 11px);
+}
+.dial__result { display: grid; gap: 6px; text-align: center; }
+.dial__code { margin: 0; font: 600 22px/1.2 var(--mono); letter-spacing: .02em; }
+.mail__dial.is-ok .dial__code { color: #2f8a3e; }
+.mail__dial.is-fail .dial__code { color: #c4382e; }
+.dial__msg { margin: 0; font: 13px/1.4 var(--mono); word-break: break-word; user-select: text; }
+.dial__btns { display: flex; justify-content: center; }
+.dial__btns .btn { min-width: 90px; }
+@media (prefers-reduced-motion: reduce) {
+  .dial, .dial__dots i { animation: none; }
+}
+:root[data-theme="dark"] .mail__code, :root[data-theme="dark"] .mail__dial.is-ok .dial__code, :root[data-theme="dark"] .mail__dial.is-ok .dial__dots { color: #6dd47e; }
+:root[data-theme="dark"] .mail__item.is-failed .mail__code, :root[data-theme="dark"] .mail__dial.is-fail .dial__code, :root[data-theme="dark"] .mail__dial.is-fail .dial__dots { color: #ff7a6b; }
+
 /* ---------- taskbar ---------- */
 .taskbar {
   position: fixed; left: 0; right: 0; bottom: 0;
