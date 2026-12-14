@@ -63,7 +63,7 @@
       "cmd.clear": "очистить экран", "cmd.lang": "язык интерфейса:  lang en | lang ru", "cmd.exit": "закрыть терминал",
       "cmd.msg": "написать мне:  msg zero <текст>  (до 200 символов)",
       "msg.usage": "использование: msg zero &lt;текст&gt;   например: <span class=\"c-hi\">msg zero Привет, Саша!</span>",
-      "msg.usage2": "до {max} символов, кириллица уйдёт латиницей, на всех — 20 сообщений в час. Окно: <span class=\"c-hi\">open mail</span>",
+      "msg.usage2": "до {max} символов, кириллица уйдёт латиницей, на всех — 30 сообщений в час. Окно, там и картинки: <span class=\"c-hi\">open mail</span>",
       "msg.to": "msg: адресата '{x}' нет. Есть только zero", "msg.long": "msg: слишком длинно — {n}/{max} символов",
       "msg.left": "в этом часе осталось: {n}", "msg.saved": "не отправлено — сохранено в окне «Сообщение», там можно повторить: open mail",
       "err.ls": "ls: нет доступа к '{x}': нет такого файла или каталога",
@@ -81,14 +81,26 @@
       "shutdown.wait": "Подождите, идёт завершение работы {os}…",
       "shutdown.key": "нажмите любую клавишу, чтобы включить снова", "shutdown.touch": "коснитесь экрана, чтобы включить снова",
       "app.mail": "Сообщение", "mail.to": "Кому:", "mail.text": "Текст сообщения", "mail.placeholder": "Привет, Саша!",
-      "mail.hint": "Кириллица уйдёт латиницей. На всех — 20 сообщений в час.",
+      "mail.hint": "Кириллица уйдёт латиницей. На всех — 30 сообщений в час.",
       "mail.send": "Отправить", "mail.sentTitle": "Отправленные", "mail.empty": "Здесь пока пусто.",
       "mail.retry": "Повторить", "mail.delete": "Удалить", "mail.failed": "не отправлено",
       "mail.dialTitle": "Соединение с karpov.cloud", "mail.dial1": "Набор номера…", "mail.dial2": "Связь на 56 000 бит/с…",
       "mail.dial3": "Проверка имени и пароля…", "mail.dial4": "Передача сообщения…",
       "mail.ok": "Доставлено:", "mail.limit": "Лимит на час исчерпан. Следующее сообщение пройдёт через {m} мин.",
       "mail.noCarrier": "Нет связи с сервером.", "mail.error": "Сервер не принял сообщение.",
-      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 20 сообщений в час", "mail.count": "Сообщений: {n}",
+      "mail.left": "В этом часе осталось: {n}", "mail.limitInfo": "Лимит: 30 сообщений в час", "mail.count": "Сообщений: {n}",
+      "mail.pic": "Картинка", "mail.picTitle": "Выбор картинки", "mail.capPlaceholder": "Подпись к картинке, можно без неё",
+      "mail.picAttached": "Картинка {w}×{h}. Текст уйдёт подписью к ней.", "mail.picRemove": "Убрать",
+      "mail.picSent": "картинка {w}×{h}", "mail.dial4pic": "Передача картинки…",
+      "mail.badPic": "Сервер не смог прочитать картинку.", "mail.bigPic": "Сервер не принял: слишком большое.",
+      "pic.tab.gallery": "Галерея", "pic.tab.emoji": "Эмодзи", "pic.tab.file": "Свой файл",
+      "pic.invert": "Инверсия", "pic.dither": "Дизеринг", "pic.cancel": "Отмена", "pic.screen": "так будет на экране",
+      "pic.none": "Выберите картинку", "pic.noneFile": "Выберите файл", "pic.bad": "Браузер не смог открыть этот файл.",
+      "pic.emojiLabel": "Эмодзи или пара букв:", "pic.choose": "Выбрать файл…", "pic.pasted": "из буфера обмена",
+      "pic.fileHint": "Любая картинка, которую открывает браузер. Можно перетащить сюда или вставить Ctrl+V. Уменьшится до 128×64 прямо здесь, на сервер уйдёт пара килобайт.",
+      "pic.cassette": "Кассета", "pic.floppy": "Дискета", "pic.computer": "Компьютер", "pic.tv": "Телевизор", "pic.phone": "Телефон",
+      "pic.handheld": "Карманная консоль", "pic.joystick": "Джойстик", "pic.boombox": "Магнитола", "pic.camera": "Фотоаппарат",
+      "pic.pager": "Пейджер", "pic.coffee": "Кофе", "pic.plane": "Самолётик", "pic.sunset": "Закат", "pic.city": "Ночной город", "pic.lake": "Горное озеро",
     },
     en: {
       desktop: "Desktop",
@@ -109,7 +121,7 @@
       "cmd.clear": "clear the screen", "cmd.lang": "interface language:  lang en | lang ru", "cmd.exit": "close the terminal",
       "cmd.msg": "message me:  msg zero <text>  (up to 200 characters)",
       "msg.usage": "usage: msg zero &lt;text&gt;   e.g. <span class=\"c-hi\">msg zero Hello, Sasha!</span>",
-      "msg.usage2": "up to {max} characters, Cyrillic is sent as Latin letters, 20 messages an hour for everyone. Window: <span class=\"c-hi\">open mail</span>",
+      "msg.usage2": "up to {max} characters, Cyrillic is sent as Latin letters, 30 messages an hour for everyone. Window, with pictures too: <span class=\"c-hi\">open mail</span>",
       "msg.to": "msg: no such recipient '{x}'. There is only zero", "msg.long": "msg: too long — {n}/{max} characters",
       "msg.left": "left this hour: {n}", "msg.saved": "not sent — saved in the Message window, you can retry there: open mail",
       "err.ls": "ls: cannot access '{x}': No such file or directory",
@@ -128,14 +140,26 @@
       "shutdown.wait": "Please wait while {os} is shutting down…",
       "shutdown.key": "press any key to power on again", "shutdown.touch": "tap the screen to power on again",
       "app.mail": "Message", "mail.to": "To:", "mail.text": "Message text", "mail.placeholder": "Hello, Sasha!",
-      "mail.hint": "Cyrillic is sent as Latin letters. 20 messages an hour for everyone.",
+      "mail.hint": "Cyrillic is sent as Latin letters. 30 messages an hour for everyone.",
       "mail.send": "Send", "mail.sentTitle": "Sent items", "mail.empty": "Nothing here yet.",
       "mail.retry": "Retry", "mail.delete": "Delete", "mail.failed": "not sent",
       "mail.dialTitle": "Connecting to karpov.cloud", "mail.dial1": "Dialing…", "mail.dial2": "Connected at 56,000 bps…",
       "mail.dial3": "Verifying user name and password…", "mail.dial4": "Sending message…",
       "mail.ok": "Delivered:", "mail.limit": "The hourly limit is used up. The next message goes through in {m} min.",
       "mail.noCarrier": "Could not reach the server.", "mail.error": "The server refused the message.",
-      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 20 messages an hour", "mail.count": "{n} message(s)",
+      "mail.left": "Left this hour: {n}", "mail.limitInfo": "Limit: 30 messages an hour", "mail.count": "{n} message(s)",
+      "mail.pic": "Picture", "mail.picTitle": "Choose a picture", "mail.capPlaceholder": "Caption for the picture, optional",
+      "mail.picAttached": "Picture {w}×{h}. The text goes as its caption.", "mail.picRemove": "Remove",
+      "mail.picSent": "picture {w}×{h}", "mail.dial4pic": "Sending picture…",
+      "mail.badPic": "The server could not read the picture.", "mail.bigPic": "The server refused it: too large.",
+      "pic.tab.gallery": "Gallery", "pic.tab.emoji": "Emoji", "pic.tab.file": "Your file",
+      "pic.invert": "Invert", "pic.dither": "Dithering", "pic.cancel": "Cancel", "pic.screen": "as it looks on the screen",
+      "pic.none": "Pick a picture", "pic.noneFile": "Choose a file", "pic.bad": "The browser could not open this file.",
+      "pic.emojiLabel": "Emoji or a couple of letters:", "pic.choose": "Choose file…", "pic.pasted": "from the clipboard",
+      "pic.fileHint": "Any picture your browser can open. You can also drop it here or paste with Ctrl+V. It is shrunk to 128×64 right here, the server gets a couple of kilobytes.",
+      "pic.cassette": "Cassette", "pic.floppy": "Floppy disk", "pic.computer": "Computer", "pic.tv": "TV set", "pic.phone": "Phone",
+      "pic.handheld": "Handheld console", "pic.joystick": "Joystick", "pic.boombox": "Boombox", "pic.camera": "Camera",
+      "pic.pager": "Pager", "pic.coffee": "Coffee", "pic.plane": "Paper plane", "pic.sunset": "Sunset", "pic.city": "Night city", "pic.lake": "Mountain lake",
     },
   };
   const t = (key, vars = {}) =>
@@ -286,6 +310,13 @@
       ".#dddddddddddd#.", ".#d#########dd#.", ".#d#GlGGlGl#rd#.", ".#d#lllllll#dd#.",
       ".#d#GGlGGGl#dd#.", ".#d#########dd#.", ".#dddddddddddd#.", ".#dggdggdggddd#.",
       ".#dddddddddddd#.", ".##############.",
+    ],
+    // картинка в рамке: небо, солнце, горы со снегом
+    picture: [
+      "................", ".##############.", ".#bbbbbbbbbbbb#.", ".#bbbbbbbbbyyb#.",
+      ".#bbbbbbbbyyyy#.", ".#bbbbbbbbbyyb#.", ".#bbbbwbbbbbbb#.", ".#bbbwlwbbbbbb#.",
+      ".#bbwlllwbbwbb#.", ".#bwlllllwwlwb#.", ".#wllllllllllw#.", ".#llllllllllll#.",
+      ".#llllllllllll#.", ".##############.",
     ],
     power: [
       "................", "......####......", "....##rrrr##....", "...#rr#..#rr#...",
@@ -539,32 +570,149 @@
   /* ================= message (публичный метод noti5s) ================= */
   // Сообщение уходит на публичный метод noti5s. Отправленные (и неотправленные) живут в localStorage.
   const MAIL_URL = "https://noti5s.karpov.cloud/v1/public";
+  const MAIL_IMG_URL = "https://noti5s.karpov.cloud/v1/public/image";
   const MAIL_MAX = 200;
-  const HTTP = { 0: "NO CARRIER", 201: "Created", 400: "Bad Request", 413: "Payload Too Large", 429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable" };
+  const HTTP = { 0: "NO CARRIER", 201: "Created", 400: "Bad Request", 413: "Payload Too Large", 415: "Unsupported Media Type", 429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway", 503: "Service Unavailable" };
   const httpLine = (code) => (code ? `${code} ${HTTP[code] || ""}`.trim() : HTTP[0]);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // Общий список отправленных для окна и для команды msg в терминале
+  /* ---------- картинки: 128×64, 1 бит ---------- */
+  // Сервер делает то же самое (вписать, растянуть контраст, Atkinson), а готовую 1-битную картинку
+  // не меняет. Поэтому браузер всё делает сам: превью точь-в-точь как на Flipper, а запрос — пара КБ PNG.
+  const PIC_W = 128, PIC_H = 64;
+  const PICS = ["cassette", "floppy", "computer", "tv", "phone", "handheld", "joystick", "boombox",
+    "camera", "pager", "coffee", "plane", "sunset", "city", "lake"]; // файлы в static/pics, рисует tools/pics.py
+  const EMOJI = ["😎", "🙂", "😂", "🥳", "😺", "🐶", "🦊", "🐸", "👾", "🤖", "👻", "💀",
+    "❤️", "⭐", "🌙", "☀️", "☕", "🍕", "🎉", "🎮", "💾", "📼", "🚀", "👍"];
+  const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
+
+  const canvas2d = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return [c, c.getContext("2d", { willReadFrequently: true })];
+  };
+  function loadImage(src) {
+    const url = typeof src === "string" ? src : URL.createObjectURL(src);
+    return new Promise((ok, fail) => {
+      const img = new Image();
+      img.onload = () => { if (url !== src) URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => { if (url !== src) URL.revokeObjectURL(url); fail(new Error("decode")); };
+      img.src = url;
+    });
+  }
+  // вписать в 128×64 с сохранением пропорций; прозрачное — белым
+  function fitPixels(img) {
+    const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+    if (!sw || !sh) throw new Error("empty");
+    let s = Math.min(PIC_W / sw, PIC_H / sh);
+    if (s >= 1) s = Math.floor(s); // мелкий пиксель-арт увеличиваем в целое число раз и без размытия
+    const w = Math.max(1, Math.round(sw * s)), hh = Math.max(1, Math.round(sh * s));
+    let cur = img, cw = sw, ch = sh;
+    while (cw > w * 2 && ch > hh * 2) { // большое фото — уменьшаем вдвое за шаг, иначе «лесенка»
+      const [c, x] = canvas2d(Math.ceil(cw / 2), Math.ceil(ch / 2));
+      x.imageSmoothingQuality = "high";
+      x.drawImage(cur, 0, 0, c.width, c.height);
+      cur = c; cw = c.width; ch = c.height;
+    }
+    const [, x] = canvas2d(w, hh);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, w, hh);
+    x.imageSmoothingEnabled = s < 1;
+    x.imageSmoothingQuality = "high";
+    x.drawImage(cur, 0, 0, w, hh);
+    return x.getImageData(0, 0, w, hh);
+  }
+  // эмодзи (или пара букв) во весь экран
+  function emojiPixels(str) {
+    const [, x] = canvas2d(PIC_W, PIC_H);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, PIC_W, PIC_H);
+    x.fillStyle = "#000"; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    let size = 64, m;
+    for (; size > 10; size -= 2) {
+      x.font = `${size}px ${EMOJI_FONT}`;
+      m = x.measureText(str);
+      const hgt = (m.actualBoundingBoxAscent || size * .8) + (m.actualBoundingBoxDescent || size * .2);
+      if (m.width <= PIC_W - 4 && hgt <= PIC_H - 2) break;
+    }
+    const asc = m.actualBoundingBoxAscent || size * .8, desc = m.actualBoundingBoxDescent || size * .2;
+    const left = m.actualBoundingBoxLeft ?? m.width / 2, right = m.actualBoundingBoxRight ?? m.width / 2;
+    x.fillText(str, PIC_W / 2 + (left - right) / 2, PIC_H / 2 + (asc - desc) / 2);
+    return x.getImageData(0, 0, PIC_W, PIC_H);
+  }
+  // серый → растяжка контраста (2–98 %) → 1 бит; как в noti5s/code/picture.py
+  function toBits({ data, width: w, height: hh }, { invert = false, dither = true } = {}) {
+    const n = w * hh, g = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = (299 * data[i * 4] + 587 * data[i * 4 + 1] + 114 * data[i * 4 + 2]) / 1000;
+      g[i] = invert ? 255 - v : v;
+    }
+    const sorted = Float32Array.from(g).sort();
+    const lo = sorted[Math.floor(n * 2 / 100)], hi = sorted[Math.floor(n * 98 / 100)];
+    if (hi - lo >= 1) for (let i = 0; i < n; i++) g[i] = Math.min(255, Math.max(0, (g[i] - lo) * 255 / (hi - lo)));
+    const black = new Uint8Array(n);
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, old = g[i], nv = old < 128 ? 0 : 255;
+      black[i] = nv === 0 ? 1 : 0;
+      if (!dither) continue;
+      const err = (old - nv) / 8; // Atkinson: 6/8 ошибки дальше, остальное теряется — картинка контрастнее
+      for (const [dx, dy] of [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]]) {
+        const xx = x + dx, yy = y + dy;
+        if (xx >= 0 && xx < w && yy < hh) g[yy * w + xx] += err;
+      }
+    }
+    return { w, h: hh, black };
+  }
+  function bitsToPNG({ w, h: hh, black }) {
+    const [c, x] = canvas2d(w, hh);
+    const im = x.createImageData(w, hh);
+    for (let i = 0; i < w * hh; i++) {
+      const v = black[i] ? 0 : 255;
+      im.data.set([v, v, v, 255], i * 4);
+    }
+    x.putImageData(im, 0, 0);
+    return c.toDataURL("image/png");
+  }
+  function dataURLBlob(url) {
+    const [head, b64] = url.split(",");
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: head.slice(5).split(";")[0] });
+  }
+  // картинка на «экране Flipper»: оранжевый фон, чёрные точки (белое растворяется через multiply)
+  const flipScreen = (pic, cls = "") => h("span", { class: `flip ${cls}`.trim() },
+    h("img", { src: pic.url, alt: "", style: `width:${(pic.w / PIC_W) * 100}%` }));
+
+  // Общий список отправленных для окна и для команды msg в терминале.
+  // Сообщение — { text, img? }; img — { url: data:image/png…, w, h }.
+  const asMsg = (m) => (typeof m === "string" ? { text: m } : m);
   const mail = {
     sent: store.get("mail.sent", []),
     left: null,        // сколько ещё можно в этом часе, из последнего ответа
     onChange: null,    // окно «Сообщение» перерисовывается, если открыто
     save() { store.set("mail.sent", this.sent.slice(0, 50)); this.onChange?.(); },
-    async post(msg) {
+    async post(m) {
+      const { text, img } = asMsg(m);
+      let req = { method: "POST", body: text }; // text/plain — без preflight
+      if (img) { // multipart/form-data — тоже простой запрос
+        const fd = new FormData();
+        fd.append("image", dataURLBlob(img.url), "picture.png");
+        if (text) fd.append("caption", text);
+        req = { method: "POST", body: fd };
+      }
       try {
-        const r = await fetch(MAIL_URL, { method: "POST", body: msg }); // text/plain — без preflight
+        const r = await fetch(img ? MAIL_IMG_URL : MAIL_URL, req);
         const raw = await r.text();
         let data = null;
-        try { data = JSON.parse(raw); } catch { /* 400/413 — просто текст */ }
+        try { data = JSON.parse(raw); } catch { /* 400/413/415 — просто текст */ }
         return { code: r.status, data, raw };
       } catch { return { code: 0 }; }
     },
     // новое сообщение — наверх списка, повтор обновляет старую запись
-    record(res, msg, retry) {
-      const e = retry || { id: Date.now(), text: msg };
+    record(res, m, retry) {
+      const { text, img } = asMsg(m);
+      const e = retry || { id: Date.now(), text, img };
       e.ts = Date.now(); e.code = res.code;
-      e.sent = res.code === 201 ? res.data?.text ?? msg : null;
+      e.sent = res.code === 201 ? res.data?.text ?? text : null;
       e.noteId = res.data?.id ?? null;
       if (res.data && "left" in res.data) this.left = res.data.left;
       if (res.code === 429) this.left = 0;
@@ -574,18 +722,139 @@
     },
     remove(e) { this.sent = this.sent.filter((x) => x !== e); this.save(); },
     // текст результата для человека (окно и терминал)
-    explain(res, msg) {
-      return res.code === 201 ? `${t("mail.ok")} ${res.data?.text ?? msg}`
+    explain(res, m) {
+      const { text, img } = asMsg(m);
+      const what = [img ? t("mail.picSent", { w: img.w, h: img.h }) : null, res.data?.text ?? text].filter(Boolean).join(" · ");
+      return res.code === 201 ? `${t("mail.ok")} ${what}`
         : res.code === 429 ? t("mail.limit", { m: Math.max(1, Math.ceil((res.data?.retry_after || 60) / 60)) })
         : res.code === 0 ? t("mail.noCarrier")
+        : res.code === 415 ? t("mail.badPic")
+        : res.code === 413 ? t("mail.bigPic")
         : `${t("mail.error")}${res.raw && !res.data ? ` (${res.raw.trim().slice(0, 80)})` : ""}`;
     },
   };
+
+  /* ---------- окошко выбора картинки ---------- */
+  function buildPicker(onPick, onClose) {
+    const tabs = ["gallery", "emoji", "file"];
+    const srcs = { gallery: null, emoji: null, file: null }; // у каждой вкладки свой выбор: () => Promise<ImageData>
+    let tab = "gallery", result = null, token = 0;
+    const once = (fn) => { let p; return () => (p ||= fn()); };
+
+    const emptyScreen = () => h("span", { class: "flip flip--big" });
+    const prevScreen = h("div", { class: "picker__screen" }, emptyScreen());
+    const prevInfo = h("small", { class: "picker__info" });
+    const invert = h("input", { type: "checkbox" });
+    const dither = h("input", { type: "checkbox", checked: true });
+    const okBtn = h("button", { class: "btn btn--primary", disabled: true, onclick: () => { onPick(result); close(); } }, "OK");
+    const close = () => { over.hidden = true; onClose?.(); };
+
+    async function refresh() {
+      const my = ++token, src = srcs[tab];
+      result = null; okBtn.disabled = true;
+      if (!src) { prevScreen.replaceChildren(emptyScreen()); prevInfo.textContent = t(tab === "file" ? "pic.noneFile" : "pic.none"); return; }
+      try {
+        const px = await src();
+        if (my !== token) return;
+        const bits = toBits(px, { invert: invert.checked, dither: dither.checked });
+        result = { url: bitsToPNG(bits), w: bits.w, h: bits.h };
+        prevScreen.replaceChildren(flipScreen(result, "flip--big"));
+      } catch {
+        if (my !== token) return;
+        prevScreen.replaceChildren(emptyScreen()); prevInfo.textContent = t("pic.bad"); return;
+      }
+      prevInfo.textContent = `${result.w}×${result.h} · ${t("pic.screen")}`;
+      okBtn.disabled = false;
+    }
+    invert.addEventListener("change", refresh);
+    dither.addEventListener("change", refresh);
+
+    // галерея
+    let picked = null;
+    const gallery = h("div", { class: "picker__grid bevel-in", role: "listbox", "aria-label": t("pic.tabGallery") },
+      PICS.map((name) => h("button", {
+        class: "picker__pic", role: "option", "aria-selected": "false", title: t(`pic.${name}`), "aria-label": t(`pic.${name}`),
+        onclick: (e) => {
+          picked?.setAttribute("aria-selected", "false");
+          picked = e.currentTarget; picked.setAttribute("aria-selected", "true");
+          srcs.gallery = once(() => loadImage(`pics/${name}.png`).then(fitPixels));
+          refresh();
+        },
+        ondblclick: () => { if (result) okBtn.click(); },
+      }, h("img", { src: `pics/${name}.png`, alt: "", width: PIC_W, height: PIC_H, loading: "lazy" }))));
+
+    // эмодзи
+    const emo = h("input", { class: "picker__emoji bevel-in", type: "text", maxlength: 16, placeholder: "😎", autocomplete: "off", "aria-label": t("pic.emojiLabel") });
+    const useEmoji = () => { const v = emo.value.trim(); srcs.emoji = v ? once(async () => emojiPixels(v)) : null; refresh(); };
+    emo.addEventListener("input", useEmoji);
+    const emojiPanel = h("div", { class: "picker__emo" },
+      h("label", { class: "picker__row" }, h("span", {}, t("pic.emojiLabel")), emo),
+      h("div", { class: "picker__quick" }, EMOJI.map((e) => h("button", { class: "btn", onclick: () => { emo.value = e; useEmoji(); } }, e))));
+
+    // свой файл: кнопка, перетаскивание, вставка из буфера
+    const file = h("input", { type: "file", accept: "image/*", hidden: true });
+    const fname = h("span", { class: "picker__fname" }, "");
+    const useFile = (f) => {
+      if (!f) return;
+      fname.textContent = f.name || t("pic.pasted");
+      srcs.file = once(() => loadImage(f).then(fitPixels));
+      if (tab !== "file") show("file"); else refresh();
+    };
+    file.addEventListener("change", () => { useFile(file.files[0]); file.value = ""; });
+    const filePanel = h("div", { class: "picker__drop" },
+      h("div", { class: "picker__row" }, h("button", { class: "btn", onclick: () => file.click() }, t("pic.choose")), fname),
+      h("small", {}, t("pic.fileHint")), file);
+
+    const panels = { gallery, emoji: emojiPanel, file: filePanel };
+    const tabBtns = Object.fromEntries(tabs.map((k) => [k, h("button", {
+      class: "picker__tab", role: "tab", "aria-selected": "false", onclick: () => show(k),
+    }, t(`pic.tab.${k}`))]));
+    function show(k) {
+      tab = k;
+      for (const x of tabs) { tabBtns[x].setAttribute("aria-selected", String(x === k)); panels[x].hidden = x !== k; }
+      if (k === "emoji" && !mqCoarse.matches) emo.focus({ preventScroll: true });
+      refresh();
+    }
+
+    const dlg = h("div", { class: "dial picker bevel-out", role: "dialog", "aria-label": t("mail.picTitle") },
+      h("div", { class: "titlebar" }, h("img", { class: "titlebar__icon", src: icon("picture"), alt: "" }), h("span", { class: "titlebar__title" }, t("mail.picTitle"))),
+      h("div", { class: "picker__body" },
+        h("div", { class: "picker__tabs", role: "tablist" }, tabs.map((k) => tabBtns[k])),
+        h("div", { class: "picker__panel bevel-out" }, gallery, emojiPanel, filePanel),
+        h("div", { class: "picker__out" },
+          prevScreen,
+          h("div", { class: "picker__opts" },
+            h("label", {}, invert, ` ${t("pic.invert")}`),
+            h("label", {}, dither, ` ${t("pic.dither")}`),
+            prevInfo)),
+        h("div", { class: "dial__btns picker__btns" }, okBtn, h("button", { class: "btn", onclick: close }, t("pic.cancel")))));
+    const over = h("div", { class: "mail__dial mail__over", hidden: true }, dlg);
+    over.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } });
+    over.addEventListener("dragover", (e) => { e.preventDefault(); over.classList.add("is-drop"); });
+    over.addEventListener("dragleave", (e) => { if (e.target === over) over.classList.remove("is-drop"); });
+    over.addEventListener("drop", (e) => { e.preventDefault(); over.classList.remove("is-drop"); useFile([...e.dataTransfer.files].find((f) => f.type.startsWith("image/"))); });
+    over.addEventListener("paste", (e) => {
+      const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/"));
+      if (f) { e.preventDefault(); useFile(f); }
+    });
+    show("gallery");
+
+    return {
+      el: over,
+      open() {
+        over.hidden = false;
+        show(tab);
+        if (tab === "gallery") (picked || gallery.querySelector("button"))?.focus({ preventScroll: true });
+      },
+    };
+  }
 
   function buildMail(win) {
     const text = h("textarea", { class: "mail__text bevel-in", maxlength: MAIL_MAX, rows: 4, placeholder: t("mail.placeholder"), "aria-label": t("mail.text") });
     const count = h("span", { class: "mail__count" });
     const sendBtn = h("button", { class: "btn btn--primary", onclick: () => send() }, t("mail.send"));
+    const picBtn = h("button", { class: "btn mail__picbtn", title: t("mail.picTitle"), onclick: () => picker.open() },
+      h("img", { src: icon("picture"), alt: "" }), t("mail.pic"));
     const list = h("ul", { class: "mail__list bevel-in" });
     const leftLbl = h("span", { class: "bevel-in" }, t("mail.limitInfo"));
     const countLbl = h("span", { class: "bevel-in" });
@@ -593,10 +862,27 @@
     text.addEventListener("input", updateCount);
     text.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
 
+    // вложенная картинка: одна на сообщение, текст уходит подписью
+    let att = null;
+    const attBox = h("div", { class: "mail__att bevel-in", hidden: true });
+    function attach(pic) {
+      att = pic;
+      attBox.hidden = !pic;
+      text.placeholder = t(pic ? "mail.capPlaceholder" : "mail.placeholder");
+      if (!pic) return attBox.replaceChildren();
+      attBox.replaceChildren(
+        h("button", { class: "mail__attpic", title: t("mail.picTitle"), onclick: () => picker.open() }, flipScreen(pic, "flip--sm")),
+        h("small", {}, t("mail.picAttached", { w: pic.w, h: pic.h })),
+        h("button", { class: "btn", onclick: () => { attach(null); text.focus(); } }, t("mail.picRemove")));
+    }
+    const picker = buildPicker((pic) => { attach(pic); text.focus({ preventScroll: true }); }, () => picBtn.focus({ preventScroll: true }));
+    win.el.append(picker.el);
+
     const body = h("div", { class: "mail" },
       h("div", { class: "mail__to" }, h("b", {}, t("mail.to")), h("span", { class: "bevel-in" }, "zero@karpov.cloud")),
+      attBox,
       text,
-      h("div", { class: "mail__row" }, h("small", {}, t("mail.hint")), count, sendBtn),
+      h("div", { class: "mail__row" }, h("small", {}, t("mail.hint")), count, h("span", { class: "mail__btns" }, picBtn, sendBtn)),
       h("div", { class: "mail__head" }, h("img", { src: icon("pager"), alt: "" }), t("mail.sentTitle")),
       list,
     );
@@ -617,12 +903,12 @@
           dStatus, h("div", { class: "dial__bar bevel-in" }, dBar), dResult)));
     win.el.append(dial);
 
-    async function dialUp(msg) {
+    async function dialUp(m) {
       dial.hidden = false; dial.classList.remove("is-done", "is-ok", "is-fail");
       dResult.hidden = true; dStatus.hidden = false;
       dBar.style.width = "0%";
-      const req = mail.post(msg);
-      const steps = ["mail.dial1", "mail.dial2", "mail.dial3", "mail.dial4"];
+      const req = mail.post(m);
+      const steps = ["mail.dial1", "mail.dial2", "mail.dial3", m.img ? "mail.dial4pic" : "mail.dial4"];
       for (let i = 0; i < steps.length; i++) {
         dStatus.textContent = t(steps[i]);
         dBar.style.width = `${(i + 1) * 22}%`;
@@ -634,7 +920,7 @@
       dial.classList.add("is-done", ok ? "is-ok" : "is-fail");
       dStatus.hidden = true; dResult.hidden = false;
       dCode.textContent = httpLine(res.code);
-      dMsg.textContent = mail.explain(res, msg);
+      dMsg.textContent = mail.explain(res, m);
       dOk.focus();
       return res;
     }
@@ -642,23 +928,25 @@
     let busy = false;
     async function send(retry) {
       if (busy) return;
-      const msg = retry ? retry.text : text.value.trim();
-      if (!msg) { text.focus(); return; }
+      const m = retry ? { text: retry.text, img: retry.img } : { text: text.value.trim(), img: att };
+      if (!m.text && !m.img) { text.focus(); return; }
       busy = true; sendBtn.disabled = true;
-      const res = await dialUp(msg);
-      mail.record(res, msg, retry);
-      if (!retry) { text.value = ""; updateCount(); }
+      const res = await dialUp(m);
+      mail.record(res, m, retry);
+      if (!retry) { text.value = ""; updateCount(); attach(null); }
       busy = false; sendBtn.disabled = false;
     }
 
     function row(e) {
       const ok = e.code === 201;
       const when = new Date(e.ts).toLocaleString(LOCALE, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const words = ok ? e.sent : e.text;
       return h("li", { class: `mail__item${ok ? "" : " is-failed"}` },
         h("div", { class: "mail__meta" },
           h("span", {}, when),
           h("span", { class: "mail__code" }, ok ? `${httpLine(201)} · #${e.noteId}` : `${httpLine(e.code)} · ${t("mail.failed")}`)),
-        h("div", { class: "mail__body" }, ok ? e.sent : e.text),
+        e.img ? flipScreen(e.img, "flip--sm") : null,
+        words ? h("div", { class: "mail__body" }, words) : null,
         h("div", { class: "mail__acts" },
           ok ? null : h("button", { class: "btn", onclick: () => send(e) }, t("mail.retry")),
           h("button", { class: "btn", onclick: () => mail.remove(e) }, t("mail.delete"))));
@@ -671,7 +959,7 @@
     mail.onChange = render; // msg в терминале тоже попадает в этот список
     updateCount(); render();
 
-    return { body, status: h("div", { class: "statusbar" }, countLbl, leftLbl), onFocus: () => { if (!mqCoarse.matches && dial.hidden) text.focus({ preventScroll: true }); } };
+    return { body, status: h("div", { class: "statusbar" }, countLbl, leftLbl), onFocus: () => { if (!mqCoarse.matches && dial.hidden && picker.el.hidden) text.focus({ preventScroll: true }); } };
   }
 
   /* ================= terminal ================= */
