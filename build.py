@@ -9,6 +9,7 @@
 """
 import argparse
 import functools
+import hashlib
 import html
 import http.server
 import json
@@ -278,6 +279,10 @@ def build(out):
         return values[key]
 
     rendered = re.sub(r"\{\{(\w+)\}\}", sub, tpl)
+    # ?v=<хэш> у style.css и app.js — чтобы после деплоя браузер не брал старую версию из кэша
+    for name in STATIC:
+        ver = hashlib.sha1((SRC / name).read_bytes()).hexdigest()[:10]
+        rendered = re.sub(rf'((?:href|src)="){re.escape(name)}"', rf'\g<1>{name}?v={ver}"', rendered)
 
     tmp = out.with_name(out.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
