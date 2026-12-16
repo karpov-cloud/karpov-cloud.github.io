@@ -931,6 +931,8 @@
     const list = h("ul", { class: "mail__list" });
     const leftLbl = h("span", { class: "bevel-in" }, t("mail.limitInfo"));
     const countLbl = h("span", { class: "bevel-in" });
+    // на телефоне фокус поднимает клавиатуру — после закрытия окошек она не нужна
+    const backToText = () => { if (!mqCoarse.matches) text.focus({ preventScroll: true }); };
     const updateCount = () => { count.textContent = `${text.value.length}/${MAIL_MAX}`; };
     text.addEventListener("input", updateCount);
     text.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
@@ -946,9 +948,9 @@
       attBox.replaceChildren(
         h("button", { class: "mail__attpic", title: t("mail.picTitle"), onclick: () => picker.open() }, flipScreen(pic, "flip--sm")),
         h("small", {}, t("mail.picAttached", { w: pic.w, h: pic.h })),
-        h("button", { class: "btn", onclick: () => { attach(null); text.focus(); } }, t("mail.picRemove")));
+        h("button", { class: "btn", onclick: () => { attach(null); backToText(); } }, t("mail.picRemove")));
     }
-    const picker = buildPicker((pic) => { attach(pic); text.focus({ preventScroll: true }); }, () => picBtn.focus({ preventScroll: true }));
+    const picker = buildPicker((pic) => { attach(pic); backToText(); }, () => picBtn.focus({ preventScroll: true }));
     win.el.append(picker.el);
 
     const body = h("div", { class: "mail" },
@@ -965,7 +967,7 @@
     const dBar = h("i");
     const dCode = h("p", { class: "dial__code" });
     const dMsg = h("p", { class: "dial__msg" });
-    const dOk = h("button", { class: "btn", onclick: () => { dial.hidden = true; text.focus(); } }, "OK");
+    const dOk = h("button", { class: "btn", onclick: () => { dial.hidden = true; backToText(); } }, "OK");
     const dResult = h("div", { class: "dial__result" }, dCode, dMsg, h("div", { class: "dial__btns" }, dOk));
     const dDots = h("span", { class: "dial__dots" }, [1, 2, 3, 4, 5].map(() => h("i", {}, "■")));
     const dial = h("div", { class: "mail__dial", hidden: true },
@@ -1052,13 +1054,13 @@
       h("div", { class: "dial msgbox bevel-out", role: "dialog" },
         h("div", { class: "titlebar" }, h("img", { class: "titlebar__icon", src: icon("pager"), alt: "" }), boxTitle),
         h("div", { class: "picker__body" }, boxBody, boxBtns)));
-    box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); box.hidden = true; text.focus(); } });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); box.hidden = true; backToText(); } });
     win.el.append(box);
     function msgBox(title, paras, buttons = [{ label: "OK" }]) {
       boxTitle.textContent = title;
       boxBody.replaceChildren(...paras.map((p) => h("p", { html: p })));
       boxBtns.replaceChildren(...buttons.map((b, i) => h("button", {
-        class: `btn${i === 0 ? " btn--primary" : ""}`, onclick: () => { box.hidden = true; b.run?.(); if (!b.run) text.focus(); },
+        class: `btn${i === 0 ? " btn--primary" : ""}`, onclick: () => { box.hidden = true; b.run?.(); if (!b.run) backToText(); },
       }, b.label)));
       box.hidden = false;
       boxBtns.firstChild.focus();
@@ -1079,7 +1081,7 @@
         { label: t("mail.m.clear"), run: () => { text.value = ""; updateCount(); attach(null); text.focus(); }, disabled: () => !draft() },
         { label: t("mail.m.clearSent"), disabled: () => !mail.sent.length, run: () => msgBox(t("mail.m.clearSent"),
           [t("mail.clearAsk", { n: mail.sent.length })],
-          [{ label: t("mail.delete"), run: () => { expanded.clear(); mail.sent = []; mail.save(); text.focus(); } }, { label: t("pic.cancel") }]) },
+          [{ label: t("mail.delete"), run: () => { expanded.clear(); mail.sent = []; mail.save(); backToText(); } }, { label: t("pic.cancel") }]) },
       ] },
       { label: t("menu.view"), items: [
         { label: () => t(expanded.size ? "mail.m.collapse" : "mail.m.expand"), disabled: () => !mail.sent.length,
